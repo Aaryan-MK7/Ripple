@@ -375,8 +375,8 @@ export function buildApi(): Hono {
   api.get("/services", (c) => c.json({ services: listServices(), contracts: listContracts() }));
   api.get("/contracts", (c) => c.json({ contracts: listContracts() }));
   api.get("/impact", (c) => {
-    const service = c.req.query("service")?.trim();
-    if (!service) return c.json({ error: "service query parameter is required" }, 400);
+    const service = c.req.query("service");
+    if (!service?.trim()) return c.json({ error: "service query parameter is required" }, 400);
     try {
       return c.json(previewImpact(service));
     } catch (err) {

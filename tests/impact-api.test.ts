@@ -100,6 +100,18 @@ test("impact API requires a nonblank service and gives setup guidance without a 
   expect((await metadataOnly.json() as { error: string }).error).toContain("Scan a services.yaml");
 });
 
+test("impact API preserves exact encoded service keys including surrounding spaces", async () => {
+  const names = [" spaced ", "spaced", "api+α/β%?&"];
+  const path = join(dir, "services.yaml");
+  writeFileSync(path, `services:\n${names.map((name) => `  ${JSON.stringify(name)}: {}`).join("\n")}\n`);
+  scanServiceGraph(path);
+  for (const name of names) {
+    const response = await api.request(`/impact?service=${encodeURIComponent(name)}`);
+    expect(response.status).toBe(200);
+    expect((await response.json() as ImpactPreview).provider.name).toBe(name);
+  }
+});
+
 test("impact preview returns direct, transitive and test-owner evidence with unique live-agent counts", async () => {
   scanFixture();
   insertAgents();

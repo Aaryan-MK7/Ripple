@@ -32,7 +32,33 @@ export interface ResolvedConsumer {
 }
 
 export class ServiceGraph {
-  constructor(readonly services: Map<string, ServiceNode>) {}
+  private readonly consumersByService = new Map<string, Set<string>>();
+  private readonly servicesByRemote = new Map<string, ServiceNode>();
+  private readonly testOwnersByService = new Map<string, Set<string>>();
+  private readonly serviceOrder = new Map<string, number>();
+
+  constructor(readonly services: ReadonlyMap<string, ServiceNode>) {
+    for (const node of services.values()) {
+      this.serviceOrder.set(node.name, this.serviceOrder.size);
+      if (node.repo) {
+        const remote = normalizeRemote(node.repo);
+        if (!this.servicesByRemote.has(remote)) this.servicesByRemote.set(remote, node);
+      }
+      // Explicit reverse edges precede inferred consumers, as in the original resolver.
+      this.consumersByService.set(node.name, new Set(node.consumedBy.filter((name) => name !== node.name)));
+      for (const target of node.ownsTestsFor) {
+        if (!this.testOwnersByService.has(target)) this.testOwnersByService.set(target, new Set());
+        this.testOwnersByService.get(target)!.add(node.name);
+      }
+    }
+    for (const node of services.values()) {
+      for (const consumed of node.consumes) {
+        if (!consumed.service || consumed.service === node.name) continue;
+        if (!this.consumersByService.has(consumed.service)) this.consumersByService.set(consumed.service, new Set());
+        this.consumersByService.get(consumed.service)!.add(node.name);
+      }
+    }
+  }
 
   byName(name: string): ServiceNode | undefined {
     return this.services.get(name);
@@ -41,23 +67,12 @@ export class ServiceGraph {
   /** Service whose repo remote matches `remoteUrl` (normalized). */
   byRepoRemote(remoteUrl: string | null): ServiceNode | undefined {
     if (!remoteUrl) return undefined;
-    const want = normalizeRemote(remoteUrl);
-    for (const s of this.services.values()) {
-      if (s.repo && normalizeRemote(s.repo) === want) return s;
-    }
-    return undefined;
+    return this.servicesByRemote.get(normalizeRemote(remoteUrl));
   }
 
   /** Direct consumers of a service (union of their `consumes` and the provider's `consumed_by`). */
-  private directConsumers(serviceName: string): Set<string> {
-    const out = new Set<string>();
-    const provider = this.services.get(serviceName);
-    for (const c of provider?.consumedBy ?? []) out.add(c);
-    for (const s of this.services.values()) {
-      if (s.consumes.some((c) => c.service === serviceName)) out.add(s.name);
-    }
-    out.delete(serviceName);
-    return out;
+  private directConsumers(serviceName: string): ReadonlySet<string> {
+    return this.consumersByService.get(serviceName) ?? new Set();
   }
 
   /**
@@ -66,6 +81,7 @@ export class ServiceGraph {
    * with the reason it was selected (spec §16.4).
    */
   resolveConsumers(providerService: string): ResolvedConsumer[] {
+    if (!this.services.has(providerService)) return [];
     const result = new Map<string, ResolvedConsumer>();
     const direct = this.directConsumers(providerService);
 
@@ -76,8 +92,8 @@ export class ServiceGraph {
     // BFS for transitive consumers.
     const queue = [...direct];
     const visited = new Set<string>([providerService, ...direct]);
-    while (queue.length) {
-      const cur = queue.shift()!;
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+      const cur = queue[cursor]!;
       for (const next of this.directConsumers(cur)) {
         if (visited.has(next)) continue;
         visited.add(next);
@@ -90,11 +106,17 @@ export class ServiceGraph {
 
     // Integration-test owners for the provider or any affected consumer.
     const affected = new Set<string>([providerService, ...result.keys()]);
-    for (const s of this.services.values()) {
-      const owns = s.ownsTestsFor.filter((t) => affected.has(t));
-      if (owns.length && !result.has(s.name)) {
-        result.set(s.name, { service: s.name, repo: this.repoOf(s.name), kind: "test_owner", reason: `owns integration tests for ${owns.join(", ")}` });
+    const owners = new Set<string>();
+    for (const name of affected) {
+      for (const owner of this.testOwnersByService.get(name) ?? []) {
+        if (owner !== providerService && !result.has(owner)) owners.add(owner);
       }
+    }
+    const orderedOwners = [...owners].sort((a, b) => this.serviceOrder.get(a)! - this.serviceOrder.get(b)!);
+    for (const owner of orderedOwners) {
+      const s = this.services.get(owner)!;
+      const owns = s.ownsTestsFor.filter((t) => affected.has(t));
+      result.set(s.name, { service: s.name, repo: this.repoOf(s.name), kind: "test_owner", reason: `owns integration tests for ${owns.join(", ")}` });
     }
 
     return [...result.values()];

@@ -22,9 +22,10 @@ export function scanServiceGraph(yamlPath: string): { services: number; contract
       .onConflictDoUpdate({ target: services.id, set: { metadata: { node } } })
       .run();
 
+    let consumerNames: string[] | undefined;
     for (const p of node.provides) {
       if (!p.path) continue; // only file-backed contracts are diffable in M3
-      const consumerNames = graph.resolveConsumers(node.name).map((c) => c.service);
+      consumerNames ??= graph.resolveConsumers(node.name).map((c) => c.service);
       const id = `contract_${node.name}_${p.name}`;
       db.insert(contracts)
         .values({

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "../storage/db.ts";
 import { services, contracts } from "../storage/schema.ts";
 import { getRepo, repoByRemote } from "../core/repos.ts";
@@ -9,6 +9,11 @@ import { nowIso } from "../core/util.ts";
 
 let cached: ServiceGraph | null = null;
 
+/** Encode components separately so service names and paths cannot alias delimiters. */
+function fileContractId(service: string, type: ContractType, path: string): string {
+  return `contract:${encodeURIComponent(service)}:${type}:${encodeURIComponent(path)}`;
+}
+
 /** Parse a services.yaml and persist services + contracts; resets the cache. */
 export function scanServiceGraph(yamlPath: string): { services: number; contracts: number } {
   const graph = parseServiceGraph(readFileSync(yamlPath, "utf8"));
@@ -16,35 +21,48 @@ export function scanServiceGraph(yamlPath: string): { services: number; contract
   const now = nowIso();
 
   let contractCount = 0;
-  for (const node of graph.services.values()) {
-    db.insert(services)
-      .values({ id: node.name, name: node.name, repoId: null, owners: null, deploymentUnit: null, metadata: { node } })
-      .onConflictDoUpdate({ target: services.id, set: { metadata: { node } } })
-      .run();
-
-    let consumerNames: string[] | undefined;
-    for (const p of node.provides) {
-      if (!p.path) continue; // only file-backed contracts are diffable in M3
-      consumerNames ??= graph.resolveConsumers(node.name).map((c) => c.service);
-      const id = `contract_${node.name}_${p.name}`;
-      db.insert(contracts)
-        .values({
-          id,
-          type: p.type,
-          name: p.name,
-          serviceId: node.name,
-          path: p.path,
-          version: null,
-          providerServiceId: node.name,
-          consumerServiceIds: consumerNames,
-          schemaHash: null,
-          lastChangedAt: now,
-        })
-        .onConflictDoUpdate({ target: contracts.id, set: { path: p.path, consumerServiceIds: consumerNames } })
+  db.transaction((tx) => {
+    for (const node of graph.services.values()) {
+      tx.insert(services)
+        .values({ id: node.name, name: node.name, repoId: null, owners: null, deploymentUnit: null, metadata: { node } })
+        .onConflictDoUpdate({ target: services.id, set: { metadata: { node } } })
         .run();
-      contractCount++;
+
+      let consumerNames: string[] | undefined;
+      const legacyNames = new Set<string>();
+      for (const p of node.provides) {
+        if (!p.path) continue; // only file-backed contracts are diffable in M3
+        consumerNames ??= graph.resolveConsumers(node.name).map((c) => c.service);
+        const id = fileContractId(node.name, p.type, p.path);
+        tx.insert(contracts)
+          .values({
+            id,
+            type: p.type,
+            name: p.name,
+            serviceId: node.name,
+            path: p.path,
+            version: null,
+            providerServiceId: node.name,
+            consumerServiceIds: consumerNames,
+            schemaHash: null,
+            lastChangedAt: now,
+          })
+          .onConflictDoUpdate({ target: contracts.id, set: { path: p.path, consumerServiceIds: consumerNames } })
+          .run();
+        legacyNames.add(p.name);
+        contractCount++;
+      }
+      // Old basename-only IDs can conflate types or paths. Retire only rows
+      // belonging to this scanned service/name; historical event IDs stay intact.
+      for (const name of legacyNames) {
+        tx.delete(contracts).where(and(
+          eq(contracts.id, `contract_${node.name}_${name}`),
+          eq(contracts.serviceId, node.name),
+          eq(contracts.name, name),
+        )).run();
+      }
     }
-  }
+  });
 
   cached = graph;
   return { services: graph.services.size, contracts: contractCount };
@@ -93,7 +111,7 @@ export function contractForChangedFile(repoId: string, file: string): MatchedCon
   for (const node of candidates) {
     for (const p of node.provides) {
       if (p.path && fileMatches(file, p.path)) {
-        return { contractId: `contract_${node.name}_${p.name}`, type: p.type, name: p.name, path: p.path, providerService: node.name };
+        return { contractId: fileContractId(node.name, p.type, p.path), type: p.type, name: p.name, path: p.path, providerService: node.name };
       }
     }
   }

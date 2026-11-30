@@ -4,7 +4,7 @@ import { registerAgent, heartbeat, setStatus, discoverAgents, getAgent, agentByW
 import { upsertRepoByPath, listRepos } from "../core/repos.ts";
 import { emitEvent } from "../core/events.ts";
 import { sendMessage, syncAgent, peek, peekMessages, broadcast, markMessagesRead } from "../core/inbox.ts";
-import { sendChat, replyChat, threadMessages, listThreads, allThreads, waitForChat } from "../core/chat.ts";
+import { ChatReplyError, sendChat, replyChat, threadMessages, listThreads, allThreads, waitForChat } from "../core/chat.ts";
 import { waitForWork } from "../core/worker.ts";
 import { claimTask, updateTask, handoffTask, requestReview, openTasks } from "../core/tasks.ts";
 import { recordDecision, queryDecisions, setDecisionStatus } from "../core/decisions.ts";
@@ -231,15 +231,20 @@ export function buildApi(): Hono {
     if (b.connection_pid && (b.agent_id ?? b.agentId)) noteConnection(b.agent_id ?? b.agentId, b.connection_pid);
     const blocked = scanGuard(c, [b.subject, b.body].filter(Boolean).join("\n"));
     if (blocked) return blocked;
-    return c.json(
-      replyChat({
-        agentId: b.agent_id ?? b.agentId,
-        threadId: b.thread_id ?? b.threadId,
-        subject: b.subject,
-        body: b.body,
-        priority: b.priority as Severity | undefined,
-      }),
-    );
+    try {
+      return c.json(
+        replyChat({
+          agentId: b.agent_id ?? b.agentId,
+          threadId: b.thread_id ?? b.threadId,
+          subject: b.subject,
+          body: b.body,
+          priority: b.priority as Severity | undefined,
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ChatReplyError) return c.json({ error: error.message }, error.status);
+      throw error;
+    }
   });
 
   api.get("/chat/threads", (c) => {

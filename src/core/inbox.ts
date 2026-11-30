@@ -31,12 +31,17 @@ export interface SendMessageInput {
   relatedEventId?: string;
 }
 
+/** Deterministic 1:1 thread id, shared by direct publishing and chat. */
+export function threadKey(a: string, b: string): string {
+  return "thr_" + [a, b].sort().join("__");
+}
+
 export function sendMessage(input: SendMessageInput): { id: string } {
   const db = getDb();
   const id = newId("msg");
   const row = {
     id,
-    threadId: input.threadId ?? null,
+    threadId: input.threadId ?? (input.senderAgentId && input.recipientAgentId ? threadKey(input.senderAgentId, input.recipientAgentId) : null),
     senderAgentId: input.senderAgentId ?? null,
     recipientAgentId: input.recipientAgentId ?? null,
     recipientGroup: input.recipientGroup ?? null,

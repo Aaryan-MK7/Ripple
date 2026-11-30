@@ -3,6 +3,7 @@ import { streamSSE } from "hono/streaming";
 import { buildApi } from "./api.ts";
 import { bus } from "../core/events.ts";
 import { registerMcpHttp } from "../mcp/http.ts";
+import { localHttpGuard } from "../security/local-http.ts";
 import pkg from "../../package.json" with { type: "json" };
 // Single self-contained dashboard page (JS+CSS inlined by vite-plugin-singlefile).
 // Static `text` import → bundled into the compiled binary AND read from the npm
@@ -17,6 +18,7 @@ const dashboardHtml = dashboardHtmlRaw as unknown as string;
  */
 export function buildApp(): Hono {
   const app = new Hono();
+  app.use("*", localHttpGuard);
 
   app.get("/health", (c) =>
     c.json({ ok: true, service: "ripple", version: pkg.version, ts: new Date().toISOString() }),

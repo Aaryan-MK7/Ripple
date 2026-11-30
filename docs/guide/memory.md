@@ -71,6 +71,16 @@ Precedence is **env var › `~/.ripple/config.json` › default `keyword`**, so 
 
 ### How semantic runs — the mem0 sidecar
 
+The default install intentionally excludes semantic-memory dependencies. To opt in,
+install the isolated sidecar dependencies from the repository root:
+
+```sh
+bun install --cwd sidecar
+```
+
+This optional installation may need native build tooling. It is separate from the
+zero-configuration keyword-memory path; failure leaves keyword fallback available.
+
 mem0's engine depends on a native module that doesn't load under Bun (which the daemon runs on), so semantic memory runs in a small **Node sidecar** the daemon spawns and talks to over `127.0.0.1`. Install a compatible Node runtime and the optional native dependencies separately if you opt into this mode. Ripple itself is currently run from source, not an npm release. The sidecar stores its vector index under `~/.ripple/`; the daemon's SQLite remains the source of truth, and keyword recall remains the fallback if the sidecar is unavailable.
 
 ## Privacy

@@ -75,9 +75,6 @@
     "vitepress": "1.6.4",
     "vue": "3.5.35"
   },
-  "optionalDependencies": {
-    "mem0ai": "3.1.0"
-  },
   "engines": {
     "bun": ">=1.2.0"
   }

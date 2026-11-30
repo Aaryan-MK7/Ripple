@@ -99,7 +99,7 @@ export function registerTools(server: McpServer, ctx: ToolCtx): void {
       title: z.string().optional(),
       description: z.string().optional(),
       created_by: z.string().optional(),
-      scope: z.record(z.unknown()).optional(),
+      scope: z.record(z.string(), z.unknown()).optional(),
       repo_id: z.string().optional(),
       file: z.string().optional(),
     },

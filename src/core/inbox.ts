@@ -1,7 +1,6 @@
-import { and, desc, eq, ne, isNull, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, inArray, sql } from "drizzle-orm";
 import { getDb } from "../storage/db.ts";
 import {
-  agents,
   deliveries,
   events,
   messages,
@@ -11,6 +10,7 @@ import {
 } from "../storage/schema.ts";
 import { newId, nowIso } from "./util.ts";
 import { bus } from "./events.ts";
+import { discoverAgents } from "./registry.ts";
 
 export const SEVERITY_RANK: Record<Severity, number> = {
   info: 0,
@@ -56,11 +56,7 @@ export function sendMessage(input: SendMessageInput): { id: string } {
 
 /** Human action (spec §21.3): broadcast an announcement to all active agents. */
 export function broadcast(input: { from?: string | null; subject?: string; body: string; priority?: Severity }): number {
-  const active = getDb()
-    .select()
-    .from(agents)
-    .where(ne(agents.status, "offline"))
-    .all();
+  const active = discoverAgents();
   let sent = 0;
   for (const a of active) {
     if (a.id === input.from) continue;

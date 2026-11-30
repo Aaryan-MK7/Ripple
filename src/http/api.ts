@@ -7,7 +7,7 @@ import { sendMessage, syncAgent, peek, peekMessages, broadcast, markMessagesRead
 import { sendChat, replyChat, threadMessages, listThreads, allThreads, waitForChat } from "../core/chat.ts";
 import { waitForWork } from "../core/worker.ts";
 import { claimTask, updateTask, handoffTask, requestReview, openTasks } from "../core/tasks.ts";
-import { recordDecision, queryDecisions, recentDecisions, setDecisionStatus } from "../core/decisions.ts";
+import { recordDecision, queryDecisions, setDecisionStatus } from "../core/decisions.ts";
 import { remember, recall, listMemories, forget } from "../core/memory.ts";
 import type { MemoryKind } from "../core/memory.ts";
 import { memoryCheckpointStatus } from "../core/checkpoint.ts";
@@ -392,7 +392,7 @@ export function buildApi(): Hono {
       tasks: openTasks(),
       events: recentEvents(50),
       conflicts: listConflicts({ status: "open" }),
-      decisions: recentDecisions(50),
+      decisions: queryDecisions({ limit: 50 }),
       services: listServices(),
       contracts: listContracts(),
     }),

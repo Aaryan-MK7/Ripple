@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "nerveplane",
+      "name": "@aaryan-mk7/ripple",
       "dependencies": {
         "@clack/prompts": "1.7.0",
         "@graphql-inspector/core": "7.1.3",

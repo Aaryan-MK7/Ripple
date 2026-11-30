@@ -1,11 +1,12 @@
 {
-  "name": "nerveplane",
-  "version": "0.17.0",
-  "description": "Local-first, MCP-compatible coordination plane for autonomous coding agents",
-  "homepage": "https://sumanyumuku98.github.io/Nerveplane/",
+  "name": "@aaryan-mk7/ripple",
+  "version": "0.1.0-dev.0",
+  "private": true,
+  "description": "A local change-impact workbench for services, contracts, and coding agents",
+  "homepage": "https://github.com/Aaryan-MK7/Ripple#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sumanyumuku98/Nerveplane.git"
+    "url": "https://github.com/Aaryan-MK7/Ripple.git"
   },
   "license": "FSL-1.1-MIT",
   "type": "module",
@@ -24,10 +25,10 @@
   ],
   "author": "Sumanyu Muku",
   "bugs": {
-    "url": "https://github.com/sumanyumuku98/Nerveplane/issues"
+    "url": "https://github.com/Aaryan-MK7/Ripple/issues"
   },
   "bin": {
-    "nerveplane": "./src/index.ts"
+    "ripple": "./src/index.ts"
   },
   "files": [
     "src",
@@ -37,9 +38,6 @@
     "README.md",
     "LICENSE"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "start": "bun run src/index.ts",
     "daemon": "bun run src/index.ts daemon",
@@ -53,7 +51,7 @@
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "prepublishOnly": "bun run build:dashboard"
+    "build": "bun build --compile ./src/index.ts --outfile ./dist/ripple"
   },
   "dependencies": {
     "@clack/prompts": "1.7.0",

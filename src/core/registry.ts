@@ -1,4 +1,4 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "../storage/db.ts";
 import { agents, capabilities, type AgentStatus } from "../storage/schema.ts";
 import { upsertRepoByPath } from "./repos.ts";
@@ -182,17 +182,34 @@ export interface DiscoverFilter {
   includeOffline?: boolean;
 }
 
+/** Cap the bind count while loading capability sets in batches, not once per agent. */
+function withCapabilities(rows: Agent[]): AgentWithCaps[] {
+  if (!rows.length) return [];
+  const byAgent = new Map(rows.map((row) => [row.id, [] as string[]]));
+  const ids = [...byAgent.keys()];
+  for (let start = 0; start < ids.length; start += 500) {
+    const caps = getDb().select().from(capabilities).where(inArray(capabilities.agentId, ids.slice(start, start + 500))).all();
+    for (const cap of caps) byAgent.get(cap.agentId)!.push(cap.capability);
+  }
+  return rows.map((row) => ({ ...row, capabilities: byAgent.get(row.id)! }));
+}
+
 /** Lists agents, optionally filtered by capability / repo / service / status. */
 export function discoverAgents(filter: DiscoverFilter = {}): AgentWithCaps[] {
   const db = getDb();
-  let rows = db.select().from(agents).all();
+  const conditions = [];
+  if (filter.repoId) conditions.push(eq(agents.repoId, filter.repoId));
+  if (filter.serviceId) conditions.push(eq(agents.serviceId, filter.serviceId));
+  let rows = db.select().from(agents).where(and(...conditions)).all();
   // Compute liveness directly (process-based, with TTL fallback) so discovery is
-  // correct between presence sweeps — not dependent on the persisted status.
-  if (!filter.includeOffline) rows = rows.filter(isAgentLive);
-  if (filter.repoId) rows = rows.filter((a) => a.repoId === filter.repoId);
-  if (filter.serviceId) rows = rows.filter((a) => a.serviceId === filter.serviceId);
+  // correct between sweeps. Project status without updating the persisted row.
+  rows = rows.map((row) => ({
+    ...row,
+    status: isAgentLive(row) ? (row.status === "offline" ? "available" : row.status) : "offline",
+  }));
+  if (!filter.includeOffline) rows = rows.filter((a) => a.status !== "offline");
   if (filter.status) rows = rows.filter((a) => a.status === filter.status);
-  let withCaps = rows.map((a) => ({ ...a, capabilities: capsOf(a.id) }));
+  let withCaps = withCapabilities(rows);
   if (filter.capability) withCaps = withCaps.filter((a) => a.capabilities.includes(filter.capability!));
   return withCaps;
 }
@@ -208,12 +225,5 @@ export function agentByWorktree(path: string): AgentWithCaps | undefined {
 
 /** Active agents in a repo other than `exceptAgentId` — the core sensing-fanout set. */
 export function activeAgentsInRepo(repoId: string, exceptAgentId?: string): AgentWithCaps[] {
-  const db = getDb();
-  return db
-    .select()
-    .from(agents)
-    .where(and(eq(agents.repoId, repoId), ne(agents.status, "offline")))
-    .all()
-    .filter((a) => a.id !== exceptAgentId)
-    .map((a) => ({ ...a, capabilities: capsOf(a.id) }));
+  return discoverAgents({ repoId }).filter((a) => a.id !== exceptAgentId);
 }

@@ -149,7 +149,7 @@ function singlePrompt(c: HardCase, targetTokens: number): string {
 /** C_routed / oracle: the three pre-joined facts, size-invariant (~hundreds of tokens). */
 function routedPrompt(c: HardCase): string {
   return (
-    "You are the orders-svc agent (Nerveplane scoped you to your repo and routed the joined cross-repo facts).\n" +
+    "You are the orders-svc agent (Ripple scoped you to your repo and routed the joined cross-repo facts).\n" +
     `📓 Routed: the authoritative live invoice contract is payments-svc (active, highest rev); its monetary field is \`${c.field}\`.\n` +
     `📓 Routed: account ${c.acctId} settles in region ${c.region}, whose current settlement currency is ${c.currency}.\n\n` +
     TASK(c.acctId)

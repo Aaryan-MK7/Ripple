@@ -5,7 +5,7 @@ Pulls every experiment into one place. Per-experiment detail + provenance live i
 `results.md`, `SWEEP-RESULTS.md`, and `GO-NO-GO.md`; harness in `harness.ts`,
 `live-multi.ts`, `sweep.ts`, `planner.ts`._
 
-Arms: **C0** uncoordinated · **C1-detect** reactive Nerveplane (vague, late) ·
+Arms: **C0** uncoordinated · **C1-detect** reactive Ripple (vague, late) ·
 **C1-plan** proactive planner (disjoint scopes + merge order, up front).
 
 ## Headline

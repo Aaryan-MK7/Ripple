@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Nerveplane mem0 sidecar — runs on **Node** (not Bun).
+ * Ripple mem0 sidecar — runs on **Node** (not Bun).
  *
  * Why a separate process: mem0's OSS SDK depends on the native `better-sqlite3`,
  * whose ABI doesn't load under Bun. The Bun daemon spawns this Node sidecar and
@@ -147,7 +147,7 @@ if (isMain) {
   server.listen(PORT, "127.0.0.1", () => {
     const port = server.address().port;
     writeFileSync(LOCK, JSON.stringify({ pid: process.pid, port }));
-    process.stdout.write(`nerveplane mem0 sidecar listening on 127.0.0.1:${port} (embedder=${EMBEDDER})\n`);
+    process.stdout.write(`ripple mem0 sidecar listening on 127.0.0.1:${port} (embedder=${EMBEDDER})\n`);
   });
 
   const shutdown = () => {

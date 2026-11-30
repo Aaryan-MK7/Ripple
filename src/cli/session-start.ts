@@ -20,7 +20,7 @@ export interface RecalledMemory {
  *  memories are appended only when present, so an empty store yields output
  *  byte-identical to before this feature. */
 export function formatSessionContext(name: string, peers: { name: string }[], memories: RecalledMemory[] = []): string {
-  const lines = [`🧠 Nerveplane: auto-registered as "${name}". Call the \`register\` tool to add your capabilities and current task.`];
+  const lines = [`🧠 Ripple: auto-registered as "${name}". Call the \`register\` tool to add your capabilities and current task.`];
   if (peers.length) {
     lines.push(`${peers.length} other agent(s) active: ${peers.map((p) => p.name).join(", ")} — call \`sync\` before editing.`);
   }

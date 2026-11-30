@@ -1,6 +1,6 @@
 # NP-Bench — Tier-A results (deterministic)
 
-Three arms: **C0** uncoordinated · **C1-detect** reactive Nerveplane · **C1-plan** proactive planner. Higher CTSR / lower conflicts + wasted LOC is better. The planner's edge shows up on the `concurrent` / N-scale scenarios, where a reactive warning arrives too late.
+Three arms: **C0** uncoordinated · **C1-detect** reactive Ripple · **C1-plan** proactive planner. Higher CTSR / lower conflicts + wasted LOC is better. The planner's edge shows up on the `concurrent` / N-scale scenarios, where a reactive warning arrives too late.
 
 | scenario | dep class | CTSR (C0/detect/plan) | merge conflicts | wasted LOC | routing hit (plan) | merge-order ok |
 |---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ Live run — agent=claude (Claude Code 2.1.170), K=5 seeds, 200-note dump (~10�
 | dump, fact at **start** | 100% |
 | dump, fact at **middle** | 100% |
 | dump, fact at **end** | 100% |
-| Nerveplane **routed** | 100% |
+| Ripple **routed** | 100% |
 
 **H7 is NOT supported by this run.** No U-shaped dip: a frontier model recalled the buried fact regardless of position, and routing showed no adherence advantage at this scale. The classic lost-in-the-middle effect requires much larger contexts (100k+ tokens) and/or weaker/cheaper models (e.g. Haiku) and a less-salient fact; do **not** present a lost-in-the-middle slide on this evidence.
 
@@ -49,12 +49,12 @@ Live run — agent=claude (Claude Code 2.1.170), K=5 seeds, 200-note dump (~10�
 
 The pure positional dip doesn't appear on frontier models, so we tested the realistic failure they *do* exhibit: a **superseded decision under distraction + recency**. The current decision is buried mid-history; a stale decision sits early and a plausible distractor reinforcing it sits at the recency edge; hard-negative auth notes add interference. Live — agent=claude (frontier):
 
-| experiment | dump (history in context) | Nerveplane routed | n |
+| experiment | dump (history in context) | Ripple routed | n |
 |---|---|---|---|
 | positional recall (start/mid/end) | 100% / 100% / 100% | 100% | K=5 |
 | **superseded decision** | **70%** | **100%** | **K=20** |
 
-**Finding (frontier, K=20):** with the current decision buried and a stale+recent distractor pulling the other way, frontier Claude picked the **wrong (deprecated) auth in 6/20 runs (70% adherence)**; routing the *current* decision fixed it (**20/20, 100%**). ≈30% absolute lift; Fisher exact 14/20 vs 20/20 ≈ **p≈0.02** — directionally strong and significant at this n. The model isn't rescued from *position*; it's handed the authoritative current fact instead of a history where the update is buried and a wrong note is recent — exactly Nerveplane's decision-ledger(supersede) + JIT-routing value.
+**Finding (frontier, K=20):** with the current decision buried and a stale+recent distractor pulling the other way, frontier Claude picked the **wrong (deprecated) auth in 6/20 runs (70% adherence)**; routing the *current* decision fixed it (**20/20, 100%**). ≈30% absolute lift; Fisher exact 14/20 vs 20/20 ≈ **p≈0.02** — directionally strong and significant at this n. The model isn't rescued from *position*; it's handed the authoritative current fact instead of a history where the update is buried and a wrong note is recent — exactly Ripple's decision-ledger(supersede) + JIT-routing value.
 
 **Honest framing:** reframe H7 from "lost-in-the-middle" (which frontier models resist — 100% positional recall above) to **"current-decision adherence under stale/recency distraction."** That's the claim that survives on frontier models. Expect the gap to widen further on cheaper models (`NP_EVAL_MODEL`) and larger contexts; a bigger n + a model sweep would harden it further.
 
@@ -80,9 +80,9 @@ After more runs (incl. a structured-output scorer + raw-reply logging), the H7 "
 
 ## Context dilution — the FAIR test (size sweep, both models)
 
-The earlier 6-repo dilution (~hundreds of tokens) was **not a fair test** — it can't dilute a 200k–1M window. Rebuilt as a size-swept generator: a single agent must retrieve the **CURRENT** payments invoice contract (`total`,`currency`), buried at **~50% depth** among **4 hard-negative money shapes** (`amount` / `grossValue`+`tax` / `subtotal`+`vat` / `netAmount`+`fx`) in a codebase filled to a target token budget. Nerveplane's condition = its own repo + **one routed fact** (~155 tokens, size-invariant). Structured JSON scoring, K=5, raw replies logged. `agent=claude` (frontier = default 1M-window model; Haiku = `claude-haiku-4-5`).
+The earlier 6-repo dilution (~hundreds of tokens) was **not a fair test** — it can't dilute a 200k–1M window. Rebuilt as a size-swept generator: a single agent must retrieve the **CURRENT** payments invoice contract (`total`,`currency`), buried at **~50% depth** among **4 hard-negative money shapes** (`amount` / `grossValue`+`tax` / `subtotal`+`vat` / `netAmount`+`fx`) in a codebase filled to a target token budget. Ripple's condition = its own repo + **one routed fact** (~155 tokens, size-invariant). Structured JSON scoring, K=5, raw replies logged. `agent=claude` (frontier = default 1M-window model; Haiku = `claude-haiku-4-5`).
 
-| single-agent context | frontier Claude | Haiku (200k window) | Nerveplane routed | single-agent size vs routed |
+| single-agent context | frontier Claude | Haiku (200k window) | Ripple routed | single-agent size vs routed |
 |---|---|---|---|---|
 | ~10k tok | 100% correct | 100% correct | 100% | 68× |
 | ~50k tok | 100% correct | 100% correct | 100% | 326× |

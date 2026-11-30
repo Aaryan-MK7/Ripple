@@ -9,7 +9,7 @@ export type Repo = typeof repos.$inferSelect;
 
 /**
  * Registers (or returns) a repo by its filesystem root. Idempotent on `path`,
- * so re-running `nerveplane init` in the same repo resumes the same row.
+ * so re-running `ripple init` in the same repo resumes the same row.
  */
 export async function upsertRepoByPath(path: string): Promise<Repo> {
   const db = getDb();

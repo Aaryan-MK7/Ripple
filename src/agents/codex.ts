@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { mkdirSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
-import { nerveplaneMcpCommand, readTextIfExists, AGENTS_INSTRUCTIONS } from "./shared.ts";
+import { rippleMcpCommand, readTextIfExists, AGENTS_INSTRUCTIONS } from "./shared.ts";
 import type { AgentProvider, HeadlessOptions, InstallResult, ProviderInstallOptions } from "./types.ts";
 
 /**
@@ -12,13 +12,13 @@ import type { AgentProvider, HeadlessOptions, InstallResult, ProviderInstallOpti
  * Why the bypass flag: in `codex exec` (non-interactive), every MCP tool call
  * raises an approval *elicitation*. With no interactive channel, Codex
  * auto-resolves it with `decision: Cancel` — even under `approval_policy=never`
- * — so the nerveplane tools silently no-op and the model fabricates a reply.
+ * — so the ripple tools silently no-op and the model fabricates a reply.
  * `--dangerously-bypass-approvals-and-sandbox` is Codex's documented escape
  * hatch for externally-sandboxed automation (the worker runs on the user's own
  * machine, same trust level as an interactive Codex session). It is the moral
- * equivalent of Claude's `--permission-mode dontAsk --allowedTools mcp__nerveplane`.
- * Validated live via `nerveplane doctor --agent codex --run`. Codex supports
- * hooks, but Nerveplane doesn't wire them this pass (MCP + AGENTS.md only).
+ * equivalent of Claude's `--permission-mode dontAsk --allowedTools mcp__ripple`.
+ * Validated live via `ripple doctor --agent codex --run`. Codex supports
+ * hooks, but Ripple doesn't wire them this pass (MCP + AGENTS.md only).
  */
 // Codex reads its config from $CODEX_HOME (default ~/.codex) — honoring it keeps
 // us aligned with codex's own resolution and lets tests point at a temp dir.
@@ -75,36 +75,36 @@ export const codex: AgentProvider = {
   install(projectDir, opts: ProviderInstallOptions): InstallResult {
     const files: string[] = [];
     const notes: string[] = [];
-    const cmd = nerveplaneMcpCommand();
+    const cmd = rippleMcpCommand();
     const argsToml = cmd.args.map((a) => `"${a}"`).join(", ");
-    const block = `\n[mcp_servers.nerveplane]\ncommand = "${cmd.command}"\nargs = [${argsToml}]\n`;
+    const block = `\n[mcp_servers.ripple]\ncommand = "${cmd.command}"\nargs = [${argsToml}]\n`;
 
     const cfg = CONFIG();
     const existing = readTextIfExists(cfg);
-    if (!existing.includes("[mcp_servers.nerveplane]")) {
+    if (!existing.includes("[mcp_servers.ripple]")) {
       if (!opts.print) {
         mkdirSync(codexHome(), { recursive: true });
         appendFileSync(cfg, block);
       }
       files.push(cfg);
     } else {
-      notes.push("nerveplane MCP server already present in ~/.codex/config.toml");
+      notes.push("ripple MCP server already present in ~/.codex/config.toml");
     }
 
     const agentsMd = join(opts.global ? homedir() : projectDir, "AGENTS.md");
     const md = readTextIfExists(agentsMd);
-    if (!md.includes("## Nerveplane coordination")) {
+    if (!md.includes("## Ripple coordination")) {
       if (!opts.print) appendFileSync(agentsMd, (md && !md.endsWith("\n") ? "\n" : "") + "\n" + AGENTS_INSTRUCTIONS);
       files.push(agentsMd);
     }
 
     notes.push("Codex reads MCP servers from ~/.codex/config.toml and instructions from AGENTS.md.");
-    notes.push("Verify with: nerveplane doctor --agent codex --run");
+    notes.push("Verify with: ripple doctor --agent codex --run");
     return { files, notes, mcpRegistered: true };
   },
 
   mcpConfigStatus() {
     const cfg = CONFIG();
-    return { path: cfg, registered: readTextIfExists(cfg).includes("[mcp_servers.nerveplane]") };
+    return { path: cfg, registered: readTextIfExists(cfg).includes("[mcp_servers.ripple]") };
   },
 };

@@ -3,7 +3,7 @@ import { heartbeat } from "./registry.ts";
 import { unreadUpdates, peekMessages, SEVERITY_RANK, type UpdateItem, type InboxMessage } from "./inbox.ts";
 
 /**
- * The daemon side of `nerveplane worker`. `waitForWork` is the long-poll an
+ * The daemon side of `ripple worker`. `waitForWork` is the long-poll an
  * always-on worker blocks on: it resolves the moment there's *actionable* work
  * for the agent — an unread direct message, or an unread routed update at/above
  * `high` severity — else after `timeoutMs`. Cost guard: `info`/`low`/`medium`

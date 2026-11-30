@@ -40,7 +40,7 @@ test("routing is precise: exactly the real consumers are warned (incl. fan-out),
   expect(fan.warnedAgents.sort()).toEqual(["notifications", "orders"]);
 });
 
-test("independent control: Nerveplane does zero harm (C0 == C1 == C1-plan, no warnings)", () => {
+test("independent control: Ripple does zero harm (C0 == C1 == C1-plan, no warnings)", () => {
   const { c0, c1, c1plan } = results.get("independent-control")!;
   expect(c0.ctsr).toBe(true);
   expect(c1.ctsr).toBe(true);

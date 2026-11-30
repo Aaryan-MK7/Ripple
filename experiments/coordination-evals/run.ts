@@ -1,8 +1,8 @@
 /**
  * Tier-A runner: plays every scenario under three arms and prints + writes the
  * results table. Deterministic.
- *   C0       = uncoordinated (no Nerveplane)
- *   C1-detect = reactive Nerveplane (today): warns an agent only if a teammate's
+ *   C0       = uncoordinated (no Ripple)
+ *   C1-detect = reactive Ripple (today): warns an agent only if a teammate's
  *               change was sensed in time
  *   C1-plan  = proactive planner: disjoint scopes + merge order decided up front
  *
@@ -36,7 +36,7 @@ async function main() {
 
   const lines: string[] = [];
   lines.push("# NP-Bench — Tier-A results (deterministic)", "");
-  lines.push("Three arms: **C0** uncoordinated · **C1-detect** reactive Nerveplane · **C1-plan** proactive planner. Higher CTSR / lower conflicts + wasted LOC is better. The planner's edge shows up on the `concurrent` / N-scale scenarios, where a reactive warning arrives too late.", "");
+  lines.push("Three arms: **C0** uncoordinated · **C1-detect** reactive Ripple · **C1-plan** proactive planner. Higher CTSR / lower conflicts + wasted LOC is better. The planner's edge shows up on the `concurrent` / N-scale scenarios, where a reactive warning arrives too late.", "");
   lines.push("| scenario | dep class | CTSR (C0/detect/plan) | merge conflicts | wasted LOC | routing hit (plan) | merge-order ok |");
   lines.push("|---|---|---|---|---|---|---|");
   for (const { c0, c1, c1plan } of rows) {

@@ -3,7 +3,7 @@ import { readMerged } from "./harness.ts";
 
 /**
  * NP-Bench Tier-A scenarios (deterministic). Each defines per-agent naive vs
- * coordinated edits; the harness picks coordinated in C1 iff Nerveplane warned
+ * coordinated edits; the harness picks coordinated in C1 iff Ripple warned
  * the agent (a prior teammate's sensed change touched a file it edits/consumes).
  * Continuity (memory) + lost-in-the-middle are Tier-B (live agents).
  */
@@ -98,7 +98,7 @@ const fanout: Scenario = {
 };
 
 // 4) INDEPENDENT-CONTROL — no real dependency. C0 and C1 must be identical
-//    (no warnings, no behavior change) → proves Nerveplane does ≈0 harm.
+//    (no warnings, no behavior change) → proves Ripple does ≈0 harm.
 const independent: Scenario = {
   name: "independent-control",
   dependencyClass: "no dependency (control)",

@@ -36,12 +36,12 @@ test("buildWorkerPrompt includes the agent id, message bodies, and thread ids", 
   expect(p).toContain("chat"); // tells it how to reply
 });
 
-test("buildClaudeArgs defaults grant the nerveplane MCP tools non-interactively", () => {
+test("buildClaudeArgs defaults grant the ripple MCP tools non-interactively", () => {
   // The fix: without these defaults, headless claude blocks MCP tool calls
   // ("pending permission") and the worker can never reply.
   const def = buildClaudeArgs("hi", undefined, {});
   expect(def[def.indexOf("--permission-mode") + 1]).toBe("dontAsk");
-  expect(def[def.indexOf("--allowedTools") + 1]).toBe("mcp__nerveplane");
+  expect(def[def.indexOf("--allowedTools") + 1]).toBe("mcp__ripple");
 });
 
 test("buildClaudeArgs sets permission mode, mcp-config, allowed tools, and resume", () => {

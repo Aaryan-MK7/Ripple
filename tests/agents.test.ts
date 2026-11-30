@@ -25,9 +25,9 @@ test("claude headlessArgs is byte-identical to the shipped invocation (regressio
     "--permission-mode",
     "dontAsk",
     "--allowedTools",
-    "mcp__nerveplane",
+    "mcp__ripple",
     "--mcp-config",
-    JSON.stringify({ mcpServers: { nerveplane: { command: "nerveplane", args: ["mcp"] } } }),
+    JSON.stringify({ mcpServers: { ripple: { command: "ripple", args: ["mcp"] } } }),
   ]);
   // with a session id + overrides
   const resumed = claudeHeadlessArgs("P", { sessionId: "s1", permissionMode: "acceptEdits", allowedTools: "Read", model: "m", mcpConfig: "{}" });
@@ -36,13 +36,13 @@ test("claude headlessArgs is byte-identical to the shipped invocation (regressio
 
 test("httpMcpConfig points claude at the daemon's warm HTTP endpoint (exact shape claude requires)", () => {
   // Claude rejects a url without an explicit `type`, so both keys must be present.
-  expect(JSON.parse(httpMcpConfig("http://127.0.0.1:7734"))).toEqual({
-    mcpServers: { nerveplane: { type: "http", url: "http://127.0.0.1:7734/mcp" } },
+  expect(JSON.parse(httpMcpConfig("http://127.0.0.1:7735"))).toEqual({
+    mcpServers: { ripple: { type: "http", url: "http://127.0.0.1:7735/mcp" } },
   });
   // trailing slash on the base is normalized (no double slash before /mcp)
-  expect(JSON.parse(httpMcpConfig("http://127.0.0.1:7734/")).mcpServers.nerveplane.url).toBe("http://127.0.0.1:7734/mcp");
+  expect(JSON.parse(httpMcpConfig("http://127.0.0.1:7735/")).mcpServers.ripple.url).toBe("http://127.0.0.1:7735/mcp");
   // flows through claudeHeadlessArgs when passed as opts.mcpConfig
-  const args = claudeHeadlessArgs("P", { mcpConfig: httpMcpConfig("http://127.0.0.1:7734") });
+  const args = claudeHeadlessArgs("P", { mcpConfig: httpMcpConfig("http://127.0.0.1:7735") });
   expect(args[args.indexOf("--mcp-config") + 1]).toContain('"type":"http"');
 });
 
@@ -72,7 +72,7 @@ test("parseResult extracts result + sessionId per provider", () => {
   // opencode run --format json: JSONL; reply is part.type "text" → part.text; session id top-level sessionID
   const ocStream =
     '{"type":"step_start","part":{"type":"step-start"},"sessionID":"o1"}\n' +
-    '{"type":"tool_use","part":{"type":"tool","tool":"nerveplane_discover","state":{"status":"completed"}},"sessionID":"o1"}\n' +
+    '{"type":"tool_use","part":{"type":"tool","tool":"ripple_discover","state":{"status":"completed"}},"sessionID":"o1"}\n' +
     '{"type":"text","part":{"type":"text","text":"FOUND 2"},"sessionID":"o1"}\n';
   expect(getProvider("opencode").parseResult(ocStream)).toEqual({ result: "FOUND 2", sessionId: "o1" });
   // legacy single-object shape still handled
@@ -99,9 +99,9 @@ test("opencode install registers the MCP server + writes AGENTS.md", () => {
   const dir = mkdtempSync(join(tmpdir(), "np-oc-"));
   const res = getProvider("opencode").install(dir, {});
   const cfg = JSON.parse(readFileSync(join(dir, "opencode.json"), "utf8"));
-  expect(cfg.mcp.nerveplane).toBeDefined();
-  expect(cfg.mcp.nerveplane.command[0]).toMatch(/nerveplane|bun/);
-  expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toContain("## Nerveplane coordination");
+  expect(cfg.mcp.ripple).toBeDefined();
+  expect(cfg.mcp.ripple.command[0]).toMatch(/ripple|bun/);
+  expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toContain("## Ripple coordination");
   expect(res.mcpRegistered).toBe(true);
 });
 
@@ -114,10 +114,10 @@ test("codex install registers the MCP server in config.toml + writes AGENTS.md",
   try {
     const res = getProvider("codex").install(dir, {});
     const toml = readFileSync(join(codexHome, "config.toml"), "utf8");
-    expect(toml).toContain("[mcp_servers.nerveplane]");
-    // command may be `nerveplane` (on PATH) or a full path to the bun runtime (CI/dev)
-    expect(toml).toMatch(/command = ".*(nerveplane|bun).*"/);
-    expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toContain("## Nerveplane coordination");
+    expect(toml).toContain("[mcp_servers.ripple]");
+    // command may be `ripple` (on PATH) or a full path to the bun runtime (CI/dev)
+    expect(toml).toMatch(/command = ".*(ripple|bun).*"/);
+    expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toContain("## Ripple coordination");
     expect(res.mcpRegistered).toBe(true);
     // idempotent: a second install detects the existing block (no dup)
     const again = getProvider("codex").install(dir, {});

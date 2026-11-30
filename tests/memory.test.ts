@@ -25,7 +25,7 @@ test("toMatchExpr tokenizes to a safe OR-of-quoted-terms and drops operators", (
 test("formatSessionContext is byte-identical with no memories (golden guard)", () => {
   const legacy = formatSessionContext("alpha", [{ name: "beta" }]);
   expect(legacy).toBe(
-    '🧠 Nerveplane: auto-registered as "alpha". Call the `register` tool to add your capabilities and current task. 1 other agent(s) active: beta — call `sync` before editing.',
+    '🧠 Ripple: auto-registered as "alpha". Call the `register` tool to add your capabilities and current task. 1 other agent(s) active: beta — call `sync` before editing.',
   );
   expect(legacy).not.toContain("📓");
   // with memories → adds the recall + resume block

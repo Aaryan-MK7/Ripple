@@ -19,9 +19,9 @@ import { installService, serviceStatus } from "../install/service.ts";
 import { DEFAULT_PORT } from "../config.ts";
 import pkg from "../../package.json" with { type: "json" };
 
-const HELP = `nerveplane v${pkg.version} — coordination plane for autonomous coding agents
+const HELP = `ripple v${pkg.version} — coordination plane for autonomous coding agents
 
-Usage: nerveplane <command> [options]
+Usage: ripple <command> [options]
 
 Daemon:
   daemon                 Run the coordination daemon in the foreground
@@ -32,11 +32,11 @@ Setup:
   setup                  One-time machine setup: global hook + instructions, login
                          service, and register this repo (flags: --no-service, --print)
   install <agent>        Wire up a CLI agent (claude | codex | opencode) — register the
-                         nerveplane MCP server + write instructions (Claude also gets hooks).
+                         ripple MCP server + write instructions (Claude also gets hooks).
                          flags: --global, --with-mcp (claude), --print
   doctor [--agent <id>]  Show which agents are installed + MCP-registered (--run: live smoke)
   init                   Register the current repo (optional — the agent 'register'
-                         tool does this automatically; prefer 'nerveplane setup')
+                         tool does this automatically; prefer 'ripple setup')
   owner init             Create the owner secret (enables owner-verified directives)
   authorize "<title>"    Record an owner-VERIFIED decision agents can trust
                          (-m "<desc>"; scoped to the current repo by default; --repo <id>, --all)
@@ -106,11 +106,11 @@ export async function runCli(argv: string[]): Promise<number> {
       const svc = serviceStatus();
       const lock = readLiveLock();
       if (!lock) {
-        process.stdout.write("nerveplane: daemon not running\n");
+        process.stdout.write("ripple: daemon not running\n");
         process.stdout.write(
           svc.installed
             ? "  supervised: yes (login service installed) — it will start on next use\n"
-            : "  supervised: no — run `nerveplane service install` to keep it always-on\n",
+            : "  supervised: no — run `ripple service install` to keep it always-on\n",
         );
         return 0;
       }
@@ -127,7 +127,7 @@ export async function runCli(argv: string[]): Promise<number> {
         return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
       })();
       process.stdout.write(
-        `nerveplane daemon: running\n  pid:        ${lock.pid}\n  url:        ${url}\n  version:    ${lock.version}\n  uptime:     ${uptime}\n  health:     ${health ? "ok" : "unreachable"}\n  memory:     ${(() => { const m = resolveMemoryMode(); return m === "keyword" ? m : `${m} (embedder=${resolveEmbedder()})`; })()}\n  supervised: ${svc.installed ? "yes (login service)" : "no — run `nerveplane service install` to keep it always-on"}\n`,
+        `ripple daemon: running\n  pid:        ${lock.pid}\n  url:        ${url}\n  version:    ${lock.version}\n  uptime:     ${uptime}\n  health:     ${health ? "ok" : "unreachable"}\n  memory:     ${(() => { const m = resolveMemoryMode(); return m === "keyword" ? m : `${m} (embedder=${resolveEmbedder()})`; })()}\n  supervised: ${svc.installed ? "yes (login service)" : "no — run `ripple service install` to keep it always-on"}\n`,
       );
       return 0;
     }
@@ -135,13 +135,13 @@ export async function runCli(argv: string[]): Promise<number> {
     case "stop": {
       const lock = readLiveLock();
       if (!lock) {
-        process.stdout.write("nerveplane: daemon not running\n");
+        process.stdout.write("ripple: daemon not running\n");
         return 0;
       }
       process.kill(lock.pid, "SIGTERM");
       const deadline = Date.now() + 5000;
       while (Date.now() < deadline && readLiveLock()) await Bun.sleep(100);
-      process.stdout.write(readLiveLock() ? "nerveplane: daemon did not stop\n" : "nerveplane: daemon stopped\n");
+      process.stdout.write(readLiveLock() ? "ripple: daemon did not stop\n" : "ripple: daemon stopped\n");
       return readLiveLock() ? 1 : 0;
     }
 
@@ -160,14 +160,14 @@ export async function runCli(argv: string[]): Promise<number> {
 
     case "owner": {
       if (rest[0] !== "init") {
-        process.stderr.write("usage: nerveplane owner init\n");
+        process.stderr.write("usage: ripple owner init\n");
         return 1;
       }
-      const { token, path, created } = ensureOwnerToken();
+      const { path, created } = ensureOwnerToken();
       process.stdout.write(
         created
-          ? `nerveplane: owner secret created at ${path} (mode 0600)\n  token: ${token}\n  The daemon reads this file to verify owner directives. Restart the daemon so it picks it up:\n    nerveplane stop   # then any command respawns it\n  Use 'nerveplane authorize \"...\"' to record decisions agents will trust.\n`
-          : `nerveplane: owner secret already configured (${path}).\n`,
+          ? `ripple: owner secret created at ${path} (mode 0600)\n  The secret stays in its protected file and is never printed.\n  The daemon reads this file to verify owner directives. Restart the daemon so it picks it up:\n    ripple stop   # then any command respawns it\n  Use 'ripple authorize \"...\"' to record decisions agents will trust.\n`
+          : `ripple: owner secret already configured (${path}).\n`,
       );
       return 0;
     }
@@ -179,13 +179,13 @@ export async function runCli(argv: string[]): Promise<number> {
       };
       const title = rest.find((a, i) => !a.startsWith("-") && rest[i - 1] !== "-m" && rest[i - 1] !== "--repo");
       if (!title) {
-        process.stderr.write('usage: nerveplane authorize "<title>" [-m "<description>"] [--repo <id>] [--all]\n');
+        process.stderr.write('usage: ripple authorize "<title>" [-m "<description>"] [--repo <id>] [--all]\n');
         return 1;
       }
       const description = flagAt("-m");
       const token = ownerToken();
       if (!token) {
-        process.stderr.write("nerveplane: no owner secret — run 'nerveplane owner init' first\n");
+        process.stderr.write("ripple: no owner secret — run 'ripple owner init' first\n");
         return 1;
       }
       await ensureDaemon();
@@ -215,12 +215,12 @@ export async function runCli(argv: string[]): Promise<number> {
       const d = res.data?.decision;
       if (!res.ok || !d?.ownerVerified) {
         process.stderr.write(
-          `nerveplane: recorded but NOT owner-verified — does the daemon have the same owner secret? (restart it after 'owner init')\n`,
+          `ripple: recorded but NOT owner-verified — does the daemon have the same owner secret? (restart it after 'owner init')\n`,
         );
         return 1;
       }
       process.stdout.write(
-        `nerveplane: recorded owner-verified decision ${d.id}\n  "${title}"\n  scope: ${scopeLabel}\n  Agents in scope can now trust this as a genuine owner directive.\n`,
+        `ripple: recorded owner-verified decision ${d.id}\n  "${title}"\n  scope: ${scopeLabel}\n  Agents in scope can now trust this as a genuine owner directive.\n`,
       );
       return 0;
     }
@@ -229,7 +229,7 @@ export async function runCli(argv: string[]): Promise<number> {
       const flags = rest;
       const print = flags.includes("--print");
       const noService = flags.includes("--no-service");
-      process.stdout.write(print ? "nerveplane setup (dry run):\n" : "nerveplane setup:\n");
+      process.stdout.write(print ? "ripple setup (dry run):\n" : "ripple setup:\n");
 
       // 1) Daemon up + register this repo.
       if (!print) {
@@ -253,14 +253,14 @@ export async function runCli(argv: string[]): Promise<number> {
           const svc = installService();
           process.stdout.write(`  ✓ installed login service: ${svc.path}\n    load it: ${svc.loadCmd}\n`);
         } catch (err) {
-          process.stdout.write(`  • login service skipped (${err instanceof Error ? err.message : String(err)}) — run \`nerveplane service install\` later\n`);
+          process.stdout.write(`  • login service skipped (${err instanceof Error ? err.message : String(err)}) — run \`ripple service install\` later\n`);
         }
       }
 
       // 4) Next steps.
       process.stdout.write("\nFinish setup:\n");
-      const run = `${Bun.which("nerveplane") ?? "nerveplane"} mcp`;
-      process.stdout.write(`  1. Register the MCP server (once):  claude mcp add --scope user nerveplane -- ${run}\n`);
+      const run = `${Bun.which("ripple") ?? "ripple"} mcp`;
+      process.stdout.write(`  1. Register the MCP server (once):  claude mcp add --scope user ripple -- ${run}\n`);
       process.stdout.write("  2. Restart Claude Code. New agents auto-register; no per-repo setup needed.\n");
       return 0;
     }
@@ -271,13 +271,13 @@ export async function runCli(argv: string[]): Promise<number> {
         path: process.cwd(),
       });
       if (!res.ok) {
-        process.stdout.write("nerveplane: failed to register repo\n");
+        process.stdout.write("ripple: failed to register repo\n");
         return 1;
       }
       process.stdout.write(
-        `nerveplane: registered repo "${res.data.repo.name}" (${res.data.repo.id})\n  path: ${res.data.repo.path}\n` +
+        `ripple: registered repo "${res.data.repo.name}" (${res.data.repo.id})\n  path: ${res.data.repo.path}\n` +
           "Note: this is optional — an agent's `register` tool registers the repo automatically.\n" +
-          "For full machine setup (global hooks + service), run: nerveplane setup\n",
+          "For full machine setup (global hooks + service), run: ripple setup\n",
       );
       return 0;
     }
@@ -287,21 +287,21 @@ export async function runCli(argv: string[]): Promise<number> {
       let target = rest[0] === "claude-code" ? "claude" : rest[0];
       if (!target && isInteractive()) target = await pickAgent(); // TTY picker when no target given
       if (!target) {
-        process.stderr.write(`usage: nerveplane install <${listProviders().map((p) => p.id).join("|")}> [--global] [--with-mcp] [--print]\n`);
+        process.stderr.write(`usage: ripple install <${listProviders().map((p) => p.id).join("|")}> [--global] [--with-mcp] [--print]\n`);
         return 1;
       }
       let provider;
       try {
         provider = getProvider(target);
       } catch (e) {
-        process.stderr.write(`nerveplane: ${e instanceof Error ? e.message : String(e)}\n`);
+        process.stderr.write(`ripple: ${e instanceof Error ? e.message : String(e)}\n`);
         return 1;
       }
       const flags = rest.slice(1);
       const print = flags.includes("--print");
       const result = provider.install(process.cwd(), { global: flags.includes("--global"), withMcp: flags.includes("--with-mcp"), print });
       const verb = print ? "would write" : "wrote";
-      process.stdout.write(print ? `nerveplane: dry run (${provider.label}) — no files changed\n` : `nerveplane: wired up ${provider.label}\n`);
+      process.stdout.write(print ? `ripple: dry run (${provider.label}) — no files changed\n` : `ripple: wired up ${provider.label}\n`);
       for (const f of result.files) process.stdout.write(`  ${verb} ${f}\n`);
       for (const n of result.notes) process.stdout.write(`  • ${n}\n`);
       return 0;
@@ -319,7 +319,7 @@ export async function runCli(argv: string[]): Promise<number> {
       );
       const agents = res.data?.agents ?? [];
       if (agents.length === 0) {
-        process.stdout.write("nerveplane: no agents registered\n");
+        process.stdout.write("ripple: no agents registered\n");
         return 0;
       }
       for (const a of agents) {
@@ -335,7 +335,7 @@ export async function runCli(argv: string[]): Promise<number> {
       );
       const events = res.data?.events ?? [];
       if (events.length === 0) {
-        process.stdout.write("nerveplane: no events yet\n");
+        process.stdout.write("ripple: no events yet\n");
         return 0;
       }
       for (const e of events) {
@@ -349,11 +349,11 @@ export async function runCli(argv: string[]): Promise<number> {
       if (sub === "resolve" || sub === "dismiss") {
         const id = rest[1];
         if (!id) {
-          process.stderr.write(`usage: nerveplane conflicts ${sub} <id>\n`);
+          process.stderr.write(`usage: ripple conflicts ${sub} <id>\n`);
           return 1;
         }
         const res = await api<{ ok: boolean }>("POST", `/api/v1/conflicts/${id}/${sub}`, {});
-        process.stdout.write(res.data?.ok ? `nerveplane: conflict ${sub}d\n` : "nerveplane: conflict not found\n");
+        process.stdout.write(res.data?.ok ? `ripple: conflict ${sub}d\n` : "ripple: conflict not found\n");
         return res.data?.ok ? 0 : 1;
       }
       const res = await api<{ conflicts: { id: string; type: string; severity: string; summary: string; suggestedAction: string | null }[] }>(
@@ -362,7 +362,7 @@ export async function runCli(argv: string[]): Promise<number> {
       );
       const conflicts = res.data?.conflicts ?? [];
       if (conflicts.length === 0) {
-        process.stdout.write("nerveplane: no open conflicts\n");
+        process.stdout.write("ripple: no open conflicts\n");
         return 0;
       }
       // On a TTY, offer an interactive resolve/dismiss flow; else print the plain list.
@@ -372,7 +372,7 @@ export async function runCli(argv: string[]): Promise<number> {
         const action = await pickAction();
         if (!action) return 0;
         const done = await api<{ ok: boolean }>("POST", `/api/v1/conflicts/${cid}/${action}`, {});
-        process.stdout.write(done.data?.ok ? `nerveplane: conflict ${action}d\n` : "nerveplane: conflict not found\n");
+        process.stdout.write(done.data?.ok ? `ripple: conflict ${action}d\n` : "ripple: conflict not found\n");
         return done.data?.ok ? 0 : 1;
       }
       for (const w of conflicts) {
@@ -385,7 +385,7 @@ export async function runCli(argv: string[]): Promise<number> {
       if (rest[0] === "install") {
         const { installService } = await import("../install/service.ts");
         const r = installService();
-        process.stdout.write(`nerveplane: wrote service unit\n  ${r.path}\nLoad it with:\n  ${r.loadCmd}\nRemove with: ${r.unloadHint}\n`);
+        process.stdout.write(`ripple: wrote service unit\n  ${r.path}\nLoad it with:\n  ${r.loadCmd}\nRemove with: ${r.unloadHint}\n`);
         return 0;
       }
       if (rest[0] === "uninstall") {
@@ -393,13 +393,13 @@ export async function runCli(argv: string[]): Promise<number> {
         const r = uninstallService();
         process.stdout.write(
           r.removed
-            ? `nerveplane: removed ${r.path}\nIf it was loaded, stop it with:\n  ${r.stopCmd}\n`
-            : "nerveplane: no service unit installed\n",
+            ? `ripple: removed ${r.path}\nIf it was loaded, stop it with:\n  ${r.stopCmd}\n`
+            : "ripple: no service unit installed\n",
         );
         return 0;
       }
       if (rest[0] !== "scan") {
-        process.stderr.write("usage: nerveplane service <scan [path] | install | uninstall>\n");
+        process.stderr.write("usage: ripple service <scan [path] | install | uninstall>\n");
         return 1;
       }
       const path = rest[1] ?? `${process.cwd()}/services.yaml`;
@@ -410,8 +410,8 @@ export async function runCli(argv: string[]): Promise<number> {
       );
       process.stdout.write(
         res.data?.ok
-          ? `nerveplane: loaded ${res.data.services} services, ${res.data.contracts} contracts from ${path}\n`
-          : `nerveplane: scan failed — ${res.data?.error ?? "unknown error"}\n`,
+          ? `ripple: loaded ${res.data.services} services, ${res.data.contracts} contracts from ${path}\n`
+          : `ripple: scan failed — ${res.data?.error ?? "unknown error"}\n`,
       );
       return res.data?.ok ? 0 : 1;
     }
@@ -424,7 +424,7 @@ export async function runCli(argv: string[]): Promise<number> {
       const svcs = res.data?.services ?? [];
       const contracts = res.data?.contracts ?? [];
       if (svcs.length === 0) {
-        process.stdout.write("nerveplane: no services (run `nerveplane service scan`)\n");
+        process.stdout.write("ripple: no services (run `ripple service scan`)\n");
         return 0;
       }
       process.stdout.write("services:\n");
@@ -440,7 +440,7 @@ export async function runCli(argv: string[]): Promise<number> {
       const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
       const { spawn } = await import("node:child_process");
       spawn(opener, [url], { detached: true, stdio: "ignore" }).unref();
-      process.stdout.write(`nerveplane: dashboard at ${url}\n`);
+      process.stdout.write(`ripple: dashboard at ${url}\n`);
       return 0;
     }
 
@@ -449,9 +449,9 @@ export async function runCli(argv: string[]): Promise<number> {
       await ensureDaemon();
       const res = await api<{ autoEnroll: boolean; maxConcurrent: number; workers: WorkerPoolStatusItem[] }>("GET", "/api/v1/workers");
       const d = res.data;
-      if (!d) return process.stderr.write("nerveplane workers: could not reach the daemon\n"), 1;
-      process.stdout.write(`nerveplane workers: auto-enroll ${d.autoEnroll ? "on" : "off"}, cap ${d.maxConcurrent}\n`);
-      if (!d.workers.length) process.stdout.write("  (none enrolled yet — open an agent in a repo, or run `nerveplane worker enable`)\n");
+      if (!d) return process.stderr.write("ripple workers: could not reach the daemon\n"), 1;
+      process.stdout.write(`ripple workers: auto-enroll ${d.autoEnroll ? "on" : "off"}, cap ${d.maxConcurrent}\n`);
+      if (!d.workers.length) process.stdout.write("  (none enrolled yet — open an agent in a repo, or run `ripple worker enable`)\n");
       for (const w of d.workers) {
         process.stdout.write(`  [${w.status}] ${w.agent}  ${w.repoPath}${w.pid ? ` (pid ${w.pid})` : ""}${w.restarts ? ` restarts=${w.restarts}` : ""}\n`);
       }
@@ -471,10 +471,10 @@ export async function runCli(argv: string[]): Promise<number> {
         if (sub === "auto") {
           const on = rest[1] !== "off";
           setAutoEnroll(on);
-          process.stdout.write(`nerveplane worker: auto-enroll ${on ? "on" : "off"}\n`);
+          process.stdout.write(`ripple worker: auto-enroll ${on ? "on" : "off"}\n`);
         } else if (sub === "disable") {
           unenrollWorker(process.cwd());
-          process.stdout.write(`nerveplane worker: disabled for ${process.cwd()}\n`);
+          process.stdout.write(`ripple worker: disabled for ${process.cwd()}\n`);
         } else {
           // enable [--agent] [--model] [--all]
           const agentId = flag("--agent");
@@ -483,10 +483,10 @@ export async function runCli(argv: string[]): Promise<number> {
             const repos = await api<{ repos: { path?: string }[] }>("GET", "/api/v1/repos");
             let n = 0;
             for (const r of repos.data?.repos ?? []) if (r.path) (enrollWorker(r.path, { agent: agentId, model }), n++);
-            process.stdout.write(`nerveplane worker: enrolled ${n} repo(s)\n`);
+            process.stdout.write(`ripple worker: enrolled ${n} repo(s)\n`);
           } else {
             enrollWorker(process.cwd(), { agent: agentId, model });
-            process.stdout.write(`nerveplane worker: enabled for ${process.cwd()}${agentId ? ` (${agentId})` : ""}\n`);
+            process.stdout.write(`ripple worker: enabled for ${process.cwd()}${agentId ? ` (${agentId})` : ""}\n`);
           }
         }
         // Apply immediately without waiting for the next daemon sweep.
@@ -502,7 +502,7 @@ export async function runCli(argv: string[]): Promise<number> {
       try {
         agent = !explicit && print ? undefined : await resolveAgent(explicit);
       } catch (e) {
-        process.stderr.write(`nerveplane worker: ${e instanceof Error ? e.message : String(e)}\n`);
+        process.stderr.write(`ripple worker: ${e instanceof Error ? e.message : String(e)}\n`);
         return 1;
       }
       return runWorker({
@@ -533,7 +533,7 @@ export async function runCli(argv: string[]): Promise<number> {
         const mode = resolveMemoryMode(cfg);
         const embedder = resolveEmbedder(cfg);
         if (!isInteractive()) {
-          process.stdout.write(`nerveplane memory: mode=${mode}${mode !== "keyword" ? ` embedder=${embedder}` : ""} (config: ${CONFIG_JSON_PATH})\n  set interactively on a terminal, or via RIPPLE_MEMORY / RIPPLE_EMBEDDER.\n`);
+          process.stdout.write(`ripple memory: mode=${mode}${mode !== "keyword" ? ` embedder=${embedder}` : ""} (config: ${CONFIG_JSON_PATH})\n  set interactively on a terminal, or via RIPPLE_MEMORY / RIPPLE_EMBEDDER.\n`);
           return 0;
         }
         const pickedMode = await pickMemoryMode(mode);
@@ -544,7 +544,7 @@ export async function runCli(argv: string[]): Promise<number> {
           if (!pickedEmbedder) return 0;
         }
         writeConfig({ memory: { mode: pickedMode, ...(pickedEmbedder ? { embedder: pickedEmbedder } : {}) } });
-        process.stdout.write(`nerveplane: memory set to ${pickedMode}${pickedEmbedder ? ` (embedder=${pickedEmbedder})` : ""} — saved to ${CONFIG_JSON_PATH}\n`);
+        process.stdout.write(`ripple: memory set to ${pickedMode}${pickedEmbedder ? ` (embedder=${pickedEmbedder})` : ""} — saved to ${CONFIG_JSON_PATH}\n`);
         if (pickedEmbedder === "openai") process.stdout.write("  → set OPENAI_API_KEY in the daemon's environment (the key is not stored in config).\n");
         if (pickedEmbedder === "ollama") process.stdout.write("  → ensure Ollama is running and `ollama pull nomic-embed-text`.\n");
         if (pickedMode !== "keyword") process.stdout.write("  → semantic runs a Node sidecar (needs Node on PATH).\n");
@@ -557,7 +557,7 @@ export async function runCli(argv: string[]): Promise<number> {
         return 0;
       }
       if (sub !== "recall" && sub !== "list") {
-        process.stderr.write('usage: nerveplane memory <setup | recall "<query>" | list> [--repo <id>] [--task <id>] [--limit <n>]\n');
+        process.stderr.write('usage: ripple memory <setup | recall "<query>" | list> [--repo <id>] [--task <id>] [--limit <n>]\n');
         return 1;
       }
       const query = sub === "recall" ? rest.find((a, i) => i > 0 && !a.startsWith("-") && rest[i - 1] !== "--repo" && rest[i - 1] !== "--task" && rest[i - 1] !== "--limit") : undefined;
@@ -569,7 +569,7 @@ export async function runCli(argv: string[]): Promise<number> {
       );
       const memories = res.data?.memories ?? [];
       if (memories.length === 0) {
-        process.stdout.write("nerveplane: no memories\n");
+        process.stdout.write("ripple: no memories\n");
         return 0;
       }
       for (const m of memories) {
@@ -582,7 +582,7 @@ export async function runCli(argv: string[]): Promise<number> {
       return runEvalCli();
 
     default:
-      process.stderr.write(`nerveplane: unknown command "${cmd}"\n\n${HELP}`);
+      process.stderr.write(`ripple: unknown command "${cmd}"\n\n${HELP}`);
       void rest;
       return 1;
   }

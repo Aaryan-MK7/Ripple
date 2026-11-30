@@ -6,7 +6,7 @@ import { runMigrations } from "../storage/migrate.ts";
 import { runEval } from "./harness.ts";
 
 /**
- * `nerveplane eval` — runs the deterministic conflict-detection eval against an
+ * `ripple eval` — runs the deterministic conflict-detection eval against an
  * isolated throwaway DB and prints precision / recall / noise. Exits non-zero if
  * the M2 gate (precision ≥ 0.9, recall = 1.0, no spurious/duplicate) fails.
  */
@@ -16,7 +16,7 @@ export async function runEvalCli(): Promise<number> {
 
   const report = await runEval();
 
-  process.stdout.write("\nNerveplane conflict-detection eval\n==================================\n");
+  process.stdout.write("\nRipple conflict-detection eval\n==================================\n");
   for (const r of report.scenarios) {
     const mark = r.pass ? "✅" : "❌";
     process.stdout.write(`${mark} ${r.name}\n     tp=${r.tp} fp=${r.fp} fn=${r.fn} produced=${r.produced}\n`);

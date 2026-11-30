@@ -1,6 +1,6 @@
 #!/bin/sh
 # Verifies the last-mile Claude Code hook end-to-end: a high-severity warning
-# routed to an agent is injected into the agent's context by `nerveplane hook`
+# routed to an agent is injected into the agent's context by `ripple hook`
 # (the PreToolUse entrypoint). Self-contained/self-cleaning.
 set -eu
 
@@ -29,7 +29,7 @@ REPO=$(curl -s "$API/agents/$A" | bun -e "console.log((await Bun.stdin.json()).a
 echo "▶ agent-b publishes a HIGH warning into the repo…"
 post publish "{\"producer_agent_id\":\"$B\",\"type\":\"api_contract_changed\",\"severity\":\"high\",\"summary\":\"POST /invoices changed\",\"repo_scope\":[\"$REPO\"],\"required_action\":\"update consumer before merge\"}" >/dev/null
 
-echo "▶ invoking 'nerveplane hook' as Claude Code would (PreToolUse stdin), cwd=agent-a's worktree:"
+echo "▶ invoking 'ripple hook' as Claude Code would (PreToolUse stdin), cwd=agent-a's worktree:"
 OUT=$(printf '{"cwd":"%s","tool_name":"Edit"}' "$W/wt-a" | $NP hook)
 # printf '%s' (not echo) so the JSON's \n escapes aren't mangled by /bin/sh.
 printf '%s' "$OUT" | bun -e "const o=JSON.parse((await Bun.stdin.text()).trim()||'{}'); console.log('   '+(o.hookSpecificOutput?.additionalContext??'(none)').split('\n').join('\n   '))"

@@ -4,7 +4,7 @@
  * Color/style functions are **no-ops** when stdout is not a TTY or `NO_COLOR`
  * is set, so piped output (and every existing test, which runs non-TTY) stays
  * byte-identical to the plain text it emits today. The cursor/screen controls
- * are only meaningful inside the full-screen `nerveplane watch` monitor, which
+ * are only meaningful inside the full-screen `ripple watch` monitor, which
  * itself only runs on a TTY.
  */
 

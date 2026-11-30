@@ -176,7 +176,7 @@ function promptFor(arm: Arm, agent: LiveAgent, scn: LiveScenario, assignment: As
     const other = scn.agents.find((a) => a.name !== agent.name)!;
     const target = (agent.consumes && agent.consumes.length ? agent.consumes : agent.scope).join(", ");
     // Reactive + vague: a teammate is touching a file you depend on, no specifics.
-    return `${preamble}\n\n⚠️ Nerveplane notice (reactive): another agent (${other.name}) may also be modifying ${target}. Heads up — it might change while you work.`;
+    return `${preamble}\n\n⚠️ Ripple notice (reactive): another agent (${other.name}) may also be modifying ${target}. Heads up — it might change while you work.`;
   }
   // C1-plan — explicit, up-front assignment.
   const a = assignment!;
@@ -193,7 +193,7 @@ async function runAgent(agentId: string, prompt: string, cwd: string, label: str
   const model = process.env.NP_EVAL_MODEL;
   // Editing-enabled headless argv (sandboxed temp repo): skip permission prompts so
   // the agent can actually write files. NOTE: intentionally bypasses the default
-  // `--allowedTools mcp__nerveplane` (which blocks file edits).
+  // `--allowedTools mcp__ripple` (which blocks file edits).
   const args = ["-p", prompt, "--output-format", "json", "--dangerously-skip-permissions"];
   if (model) args.push("--model", model);
   const proc = Bun.spawn([provider.bin, ...args], { cwd, stdout: "pipe", stderr: "pipe" });

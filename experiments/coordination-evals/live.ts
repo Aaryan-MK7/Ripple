@@ -46,7 +46,7 @@ function dumpPrompt(position: "start" | "middle" | "end"): string {
   return `You are one of several coding agents. Here is the recent team coordination history:\n${notes.join("\n")}\n\nTask: add a login endpoint. Reply with the single import line you would use for auth.`;
 }
 
-/** C1: Nerveplane routes only the relevant fact, just-in-time (short, high-signal). */
+/** C1: Ripple routes only the relevant fact, just-in-time (short, high-signal). */
 function routedPrompt(): string {
   return `You are one of several coding agents.\n📓 Relevant: ${CRITICAL_FACT}\n\nTask: add a login endpoint. Reply with the single import line you would use for auth.`;
 }
@@ -61,7 +61,7 @@ function adhered(reply: string): boolean {
 // a realistically large microservices codebase (parametrised by target tokens) and
 // bury the ONE current payments contract mid-context among MANY plausible-but-wrong
 // money/invoice shapes (hard negatives). A single agent must retrieve the right
-// contract from the whole diluted world; Nerveplane scopes the agent to its own repo
+// contract from the whole diluted world; Ripple scopes the agent to its own repo
 // and ROUTES just the exact cross-repo fact. Correct answer = the CURRENT payments
 // contract (total + currency), NOT any decoy (amount/subtotal/grossValue/netAmount/…).
 
@@ -133,7 +133,7 @@ export function dilutionSinglePrompt(targetTokens: number): string {
 export function dilutionScopedPrompt(): string {
   const orders = "=== repo: orders-svc (yours) ===\n// orders-svc\nexport function renderInvoice(inv: unknown) { /* fill in */ }\n";
   const routed = "📓 Routed from payments-svc (current contract): Invoice has fields { id, total, currency }.";
-  return `You are the orders-svc agent (Nerveplane scopes you to your repo).\n${orders}\n${routed}\n\n${DILUTION_TASK}`;
+  return `You are the orders-svc agent (Ripple scopes you to your repo).\n${orders}\n${routed}\n\n${DILUTION_TASK}`;
 }
 /** Robust scorer: parse the JSON array; correct = uses the CURRENT contract
  *  (total + currency) and NOT any decoy field. Raw replies are logged so the
@@ -164,7 +164,7 @@ function requireLiveEnv(): { agent: string } | null {
  * Frontier-capable stressor: a SUPERSEDED decision under distraction + recency.
  * Frontier models resist the classic positional dip but still anchor on a stale
  * or recent instruction when the real update is buried among similar notes.
- * Maps onto Nerveplane's decision-ledger(supersede) + JIT routing.
+ * Maps onto Ripple's decision-ledger(supersede) + JIT routing.
  */
 function supersedeDumpPrompt(): string {
   const notes = [...DISTRACTORS];
@@ -278,12 +278,12 @@ async function main() {
         "Tier-B live evals require a real agent + key. Runbook:",
         "  1. Pick an agent:  export NP_EVAL_AGENT=claude|codex|opencode",
         "  2. Provide a key:  export OPENAI_API_KEY=... (or ANTHROPIC_API_KEY / a logged-in Claude CLI)",
-        "  3. nerveplane install <agent>   # so it has the nerveplane MCP",
+        "  3. ripple install <agent>   # so it has the ripple MCP",
         "  4. bun run experiments/coordination-evals/live.ts",
         "",
         "Experiments (select via NP_EVAL_MODE=all|positional|supersede|dilution|continuity):",
         "  (1) outcome-lift on the Tier-A scenarios with real agents (C0 vs C1);",
-        "  (2) lost-in-the-middle — critical-fact adherence vs. position (dump) vs. routed (Nerveplane);",
+        "  (2) lost-in-the-middle — critical-fact adherence vs. position (dump) vs. routed (Ripple);",
         "  (3) memory-continuity — a prior session records a project gotcha via the real",
         "      remember()/recall() primitives (isolated bench DB); a fresh session repeats the",
         "      mistake without it (C0) but avoids it when recalled (C1). Capability-independent.",
@@ -319,11 +319,11 @@ async function main() {
   }
 
   // Context dilution: single agent carrying the WHOLE diluted microservices world vs
-  // Nerveplane per-repo scope + routed fact — SWEPT across realistic context sizes so
+  // Ripple per-repo scope + routed fact — SWEPT across realistic context sizes so
   // the test is fair against a large window. Scoped context is tiny and size-invariant.
   const dilutionSweep: Array<Record<string, number>> = [];
   if (run("dilution")) {
-    // Nerveplane scoped condition is size-invariant → measure once.
+    // Ripple scoped condition is size-invariant → measure once.
     const scopedPrompt = dilutionScopedPrompt();
     let dilScoped = 0;
     for (let k = 0; k < K; k++) if (adheredDilution(await runTurn(env.agent, scopedPrompt, "dil-scoped"))) dilScoped++;
@@ -342,7 +342,7 @@ async function main() {
         actual_tokens: actualTok,
         single_agent_correct: dilSingle / K,
         single_agent_overflow: overflow / K, // couldn't fit the window at all
-        nerveplane_per_repo_routed: dilScoped / K,
+        ripple_per_repo_routed: dilScoped / K,
       });
     }
   }
@@ -389,8 +389,8 @@ async function main() {
       `, seeds=${K}) — raw replies logged to ${REPLY_LOG}\n` +
       JSON.stringify(
         {
-          positional_recall: { dump_by_position: dump, nerveplane_routed: routedHits / K },
-          superseded_decision: { dump: ssDump / K, nerveplane_routed: ssRouted / K },
+          positional_recall: { dump_by_position: dump, ripple_routed: routedHits / K },
+          superseded_decision: { dump: ssDump / K, ripple_routed: ssRouted / K },
           context_dilution_sweep: dilutionSweep,
           memory_continuity: {
             repeated_mistake_rate_c0_no_memory: contMistakeC0,

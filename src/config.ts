@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { resolveMemoryMode, resolveEmbedder } from "./config-store.ts";
 
 /**
- * Nerveplane runs as a single user-level daemon spanning all projects
+ * Ripple runs as a single user-level daemon spanning all projects
  * (cross-repo routing is impossible with per-repo daemons — see plan Part C.5).
- * All durable state lives under ~/.nerveplane/.
+ * All durable state lives under ~/.ripple/.
  */
 export const RIPPLE_HOME =
   process.env.RIPPLE_HOME ?? join(homedir(), ".ripple");
@@ -23,7 +23,7 @@ export const SCAN_MODE = ((m) => (m === "warn" || m === "off" ? m : "block"))(pr
 /**
  * Memory recall engine: keyword (FTS5, default, zero-config) | semantic (mem0
  * Node sidecar) | hybrid (both, RRF-fused). Resolved at startup with precedence
- * env › ~/.nerveplane/config.json › default (see config-store); `nerveplane
+ * env › ~/.ripple/config.json › default (see config-store); `ripple
  * memory setup` persists the choice and restarts the daemon to apply.
  */
 export const MEMORY_MODE = resolveMemoryMode();

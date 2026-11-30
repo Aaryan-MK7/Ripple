@@ -119,7 +119,7 @@ export async function senseTick(): Promise<number> {
     try {
       emitted += await senseAgent(a.id, a.worktreePath!, a.repoId!, a.baseBranch, a.name);
     } catch (err) {
-      console.error(`nerveplane: sensing failed for agent ${a.id}:`, err);
+      console.error(`ripple: sensing failed for agent ${a.id}:`, err);
     }
   }
 
@@ -131,7 +131,7 @@ export async function senseTick(): Promise<number> {
     try {
       detectConflictsForRepo(repoId);
     } catch (err) {
-      console.error(`nerveplane: conflict detection failed for repo ${repoId}:`, err);
+      console.error(`ripple: conflict detection failed for repo ${repoId}:`, err);
     }
   }
   return emitted;

@@ -2,12 +2,12 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { readWorkersConfig, unenrollWorker, type EnrolledWorker } from "../config-store.ts";
 import { setAutoEnrollHook } from "../core/registry.ts";
 import { getProvider, DEFAULT_AGENT } from "../agents/index.ts";
-import { nervePlaneCommand, servicePath } from "../install/service.ts";
+import { rippleCommand, servicePath } from "../install/service.ts";
 
 /**
- * Daemon-managed worker pool. Keeps one supervised `nerveplane worker` process
+ * Daemon-managed worker pool. Keeps one supervised `ripple worker` process
  * alive per enrolled repo (see config-store `workers.enrolled`), so a repo never
- * needs a manual `nerveplane worker` launch and coverage survives daemon restarts.
+ * needs a manual `ripple worker` launch and coverage survives daemon restarts.
  *
  * Enrollment is agent-agnostic and happens in core (`registerAgent` →
  * `enrollWorker`); this module only spawns/monitors/restarts the child processes
@@ -40,7 +40,7 @@ function daysBetween(iso: string | undefined, now: number): number {
 }
 
 /** Ensure a non-Claude provider's config-file MCP entry exists for this repo, so a
- *  spawned codex/opencode worker actually has the nerveplane tools. Claude takes an
+ *  spawned codex/opencode worker actually has the ripple tools. Claude takes an
  *  inline `--mcp-config`, so it needs nothing here. Best-effort. */
 function ensureProviderMcp(agent: string, repoPath: string): void {
   try {
@@ -53,9 +53,9 @@ function ensureProviderMcp(agent: string, repoPath: string): void {
 
 function spawnWorker(entry: PoolEntry): void {
   ensureProviderMcp(entry.agent, entry.repoPath);
-  const { program, args } = nervePlaneCommand(["worker", "--agent", entry.agent]);
+  const { program, args } = rippleCommand(["worker", "--agent", entry.agent]);
   // The daemon runs under launchd with a minimal PATH; front-load the runtime + bin
-  // dirs so the child can find `nerveplane` and the agent CLI (claude/codex/...).
+  // dirs so the child can find `ripple` and the agent CLI (claude/codex/...).
   const env = { ...process.env, PATH: servicePath(program) };
   const child = spawn(program, args, { cwd: entry.repoPath, env, stdio: "ignore" });
   entry.child = child;
@@ -167,7 +167,7 @@ export interface WorkerPoolStatusItem {
   lastExit?: { code: number | null; at: string };
 }
 
-/** Snapshot for `nerveplane workers` (merges enrolled config with live process state). */
+/** Snapshot for `ripple workers` (merges enrolled config with live process state). */
 export function workerPoolStatus(): { autoEnroll: boolean; maxConcurrent: number; workers: WorkerPoolStatusItem[] } {
   const cfg = readWorkersConfig();
   const byPath = new Map(pool);

@@ -19,9 +19,9 @@ export function buildApp(): Hono {
   const app = new Hono();
 
   app.get("/health", (c) =>
-    c.json({ ok: true, service: "nerveplane", version: pkg.version, ts: new Date().toISOString() }),
+    c.json({ ok: true, service: "ripple", version: pkg.version, ts: new Date().toISOString() }),
   );
-  app.get("/", (c) => c.text(`nerveplane daemon v${pkg.version} — dashboard at /dashboard`));
+  app.get("/", (c) => c.text(`ripple daemon v${pkg.version} — dashboard at /dashboard`));
 
   app.route("/api/v1", buildApi());
 
@@ -59,7 +59,7 @@ export function buildApp(): Hono {
 
   // Served dashboard — single self-contained page (assets inlined).
   app.get("/dashboard", (c) =>
-    dashboardHtml ? c.html(dashboardHtml) : c.text("nerveplane: dashboard unavailable", 503),
+    dashboardHtml ? c.html(dashboardHtml) : c.text("ripple: dashboard unavailable", 503),
   );
 
   return app;

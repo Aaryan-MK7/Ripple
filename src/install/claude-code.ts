@@ -5,12 +5,12 @@ import { fileURLToPath } from "node:url";
 
 const ENTRY = fileURLToPath(new URL("../index.ts", import.meta.url));
 
-/** How to launch `nerveplane <sub>` from generated config / printed commands.
- *  Prefers a `nerveplane` on PATH (installed binary / npm global); falls back to
+/** How to launch `ripple <sub>` from generated config / printed commands.
+ *  Prefers a `ripple` on PATH (installed binary / npm global); falls back to
  *  the dev `bun run <entry>` form. */
 function invocation(sub: string): { command: string; args: string[] } {
-  const onPath = Bun.which("nerveplane");
-  if (onPath) return { command: "nerveplane", args: [sub] };
+  const onPath = Bun.which("ripple");
+  if (onPath) return { command: "ripple", args: [sub] };
   const isBun = /bun(\.exe)?$/.test(basename(process.execPath));
   return isBun
     ? { command: process.execPath, args: ["run", ENTRY, sub] }
@@ -26,11 +26,11 @@ function readJson(path: string): Record<string, unknown> {
   }
 }
 
-const AGENT_INSTRUCTIONS = `## Nerveplane coordination
+const AGENT_INSTRUCTIONS = `## Ripple coordination
 
-You are working alongside other autonomous coding agents. Nerveplane keeps you aligned.
+You are working alongside other autonomous coding agents. Ripple keeps you aligned.
 
-1. You are **auto-registered** with Nerveplane when your session starts. Call the \`register\` tool to enrich your entry with your capabilities, branch, and current task, and to read the returned join packet before editing.
+1. You are **auto-registered** with Ripple when your session starts. Call the \`register\` tool to enrich your entry with your capabilities, branch, and current task, and to read the returned join packet before editing.
 2. **Periodically and before finalizing**, call \`sync\` to see file changes, contract changes, and conflicts from other agents working in related code.
 3. Before changing API contracts, DB schemas, or shared types, call \`publish\` so affected agents are warned.
 4. Record durable decisions with \`decision\`.
@@ -55,12 +55,12 @@ export interface InstallResult {
   mcpRegistered: boolean;
 }
 
-/** Does a project `.mcp.json` already define the nerveplane server? (Cheap,
+/** Does a project `.mcp.json` already define the ripple server? (Cheap,
  *  deterministic. We deliberately don't shell out to `claude mcp list` — recent
  *  Claude Code pings servers on list, which can hang an installer.) */
 function hasProjectMcpEntry(projectDir: string): boolean {
   const servers = (readJson(join(projectDir, ".mcp.json")).mcpServers as Record<string, unknown>) ?? {};
-  return "nerveplane" in servers;
+  return "ripple" in servers;
 }
 
 /**
@@ -82,7 +82,7 @@ export function installClaudeCode(projectDir: string, opts: InstallOptions = {})
   const claudeDir = opts.global ? join(opts.home ?? homedir(), ".claude") : join(projectDir, ".claude");
   // CLAUDE.md lives next to its imports; relative @import resolves from that dir.
   const claudeMd = opts.global ? join(claudeDir, "CLAUDE.md") : join(projectDir, "CLAUDE.md");
-  const importLine = opts.global ? "@nerveplane-instructions.md" : "@.claude/nerveplane-instructions.md";
+  const importLine = opts.global ? "@ripple-instructions.md" : "@.claude/ripple-instructions.md";
 
   const write = (path: string, content: string) => {
     if (!opts.print) writeFileSync(path, content);
@@ -107,7 +107,7 @@ export function installClaudeCode(projectDir: string, opts: InstallOptions = {})
   write(settingsPath, JSON.stringify(settings, null, 2) + "\n");
 
   // 2) Agent-instructions file.
-  write(join(claudeDir, "nerveplane-instructions.md"), AGENT_INSTRUCTIONS + "\n");
+  write(join(claudeDir, "ripple-instructions.md"), AGENT_INSTRUCTIONS + "\n");
 
   // 3) Auto-wire CLAUDE.md via an idempotent @import (no manual copy-paste).
   const existing = existsSync(claudeMd) ? readFileSync(claudeMd, "utf8") : "";
@@ -125,7 +125,7 @@ export function installClaudeCode(projectDir: string, opts: InstallOptions = {})
     const mcpPath = join(projectDir, ".mcp.json");
     const mcp = readJson(mcpPath);
     const servers = (mcp.mcpServers as Record<string, unknown>) ?? {};
-    servers.nerveplane = invocation("mcp");
+    servers.ripple = invocation("mcp");
     mcp.mcpServers = servers;
     write(mcpPath, JSON.stringify(mcp, null, 2) + "\n");
     registered = true;
@@ -135,7 +135,7 @@ export function installClaudeCode(projectDir: string, opts: InstallOptions = {})
   if (!registered) {
     const run = [invocation("mcp").command, ...invocation("mcp").args].join(" ");
     const scope = opts.global ? " --scope user" : "";
-    notes.push(`Register the MCP server:  claude mcp add${scope} nerveplane -- ${run}`);
+    notes.push(`Register the MCP server:  claude mcp add${scope} ripple -- ${run}`);
   }
   notes.push(
     opts.global

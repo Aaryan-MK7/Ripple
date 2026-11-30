@@ -7,7 +7,7 @@ import { RIPPLE_HOME } from "../config.ts";
  * are persisted and visible to other agents + the dashboard, so an over-eager
  * agent pasting a credential there is a real leak. We scan outbound text for
  * high-signal secret patterns (and an optional local deny-list). In-process
- * regex — no dependencies. This guards Nerveplane's channel; it can't stop an
+ * regex — no dependencies. This guards Ripple's channel; it can't stop an
  * agent that reads secrets from disk and acts outside the plane.
  */
 

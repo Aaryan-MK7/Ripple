@@ -11,10 +11,10 @@ function baseUrl(): string | null {
   return lock ? `http://${lock.host}:${lock.port}` : null;
 }
 
-/** Spawn the daemon. Prefers a `nerveplane` on PATH (installed binary / npm
+/** Spawn the daemon. Prefers a `ripple` on PATH (installed binary / npm
  *  global), else re-execs self via `bun run <entry>` (dev) or the compiled binary. */
 function spawnDaemon(): void {
-  const onPath = Bun.which("nerveplane");
+  const onPath = Bun.which("ripple");
   let command: string;
   let args: string[];
   if (onPath) {
@@ -42,7 +42,7 @@ export async function ensureDaemon(timeoutMs = 10_000): Promise<string> {
     url = baseUrl();
     if (url && (await ping(url))) return url;
   }
-  throw new Error("nerveplane: daemon failed to start within timeout");
+  throw new Error("ripple: daemon failed to start within timeout");
 }
 
 async function ping(url: string): Promise<boolean> {

@@ -5,7 +5,7 @@ import { resolveMemoryMode } from "../config-store.ts";
 import { bold, cyan, dim, gray, screen, severityColor, statusColor, truncate } from "../tui/ansi.ts";
 
 /**
- * `nerveplane watch` — a full-screen, live terminal monitor of the coordination
+ * `ripple watch` — a full-screen, live terminal monitor of the coordination
  * plane: active agents, open conflicts, the event timeline, and the chat feed.
  * It subscribes to the daemon's SSE `/events` stream (the same one the web
  * dashboard uses) as a wake signal, then throttled-refreshes the agent/conflict
@@ -142,7 +142,7 @@ export function renderLines(state: WatchState, now = Date.now()): string[] {
   const lines: string[] = [];
   const rule = () => lines.push(dim("─".repeat(w)));
 
-  lines.push(bold(cyan("nerveplane watch")) + dim(`  ${state.url}${state.version ? `  v${state.version}` : ""}${state.uptime ? `  up ${state.uptime}` : ""}  mem:${resolveMemoryMode()}`));
+  lines.push(bold(cyan("ripple watch")) + dim(`  ${state.url}${state.version ? `  v${state.version}` : ""}${state.uptime ? `  up ${state.uptime}` : ""}  mem:${resolveMemoryMode()}`));
   rule();
 
   lines.push(bold(`AGENTS (${state.agents.length})`));

@@ -8,7 +8,7 @@ import { resolveEmbedder, resolveEmbedderModel, resolveOllamaUrl } from "../conf
 /**
  * Supervises the mem0 **Node** sidecar (the daemon runs on Bun, which can't load
  * mem0's native better-sqlite3). Lazily spawns `node sidecar/mem0-sidecar.mjs`,
- * discovers its port via ~/.nerveplane/sidecar.lock, health-checks it, and
+ * discovers its port via ~/.ripple/sidecar.lock, health-checks it, and
  * proxies /add /search /delete over 127.0.0.1. If Node/embedder/mem0 is missing
  * or it won't come up, every call returns null so callers fall back to keyword —
  * recall must never break.
@@ -23,7 +23,7 @@ const warned = new Set<string>();
 const warnOnce = (msg: string) => {
   if (!warned.has(msg)) {
     warned.add(msg);
-    console.warn(`nerveplane memory: ${msg}`);
+    console.warn(`ripple memory: ${msg}`);
   }
 };
 
@@ -56,11 +56,11 @@ export async function ensureSidecar(): Promise<number | null> {
   starting = (async () => {
     const node = Bun.which("node");
     if (!node) return warnOnce("Node not found on PATH — semantic memory needs Node; using keyword."), null;
-    if (resolveEmbedder() === "none") return warnOnce("no embedder set — run `nerveplane memory setup`; using keyword."), null;
+    if (resolveEmbedder() === "none") return warnOnce("no embedder set — run `ripple memory setup`; using keyword."), null;
     if (!existsSync(SIDECAR_SCRIPT)) return warnOnce("mem0 sidecar script missing; using keyword."), null;
     try {
       // Propagate the RESOLVED embedder config (env › config.json) into the
-      // sidecar's environment — the choice made via `nerveplane memory setup`
+      // sidecar's environment — the choice made via `ripple memory setup`
       // lives in config.json, which the standalone sidecar can't read itself.
       const model = resolveEmbedderModel();
       child = spawn(node, [SIDECAR_SCRIPT], {

@@ -24,7 +24,7 @@ export async function startDaemon(port: number = DEFAULT_PORT): Promise<DaemonHa
 
   const existing = readLiveLock();
   if (existing) {
-    throw new Error(`nerveplane daemon already running (pid ${existing.pid}, port ${existing.port})`);
+    throw new Error(`ripple daemon already running (pid ${existing.pid}, port ${existing.port})`);
   }
 
   runMigrations();
@@ -49,7 +49,7 @@ export async function startDaemon(port: number = DEFAULT_PORT): Promise<DaemonHa
   try {
     stopWorkers = startWorkerPool();
   } catch (err) {
-    console.error("nerveplane: worker pool failed to start:", err);
+    console.error("ripple: worker pool failed to start:", err);
   }
 
   // Warm the mem0 sidecar when semantic/hybrid memory is configured (lazy anyway,
@@ -75,6 +75,6 @@ export async function startDaemon(port: number = DEFAULT_PORT): Promise<DaemonHa
     });
   }
 
-  console.log(`nerveplane daemon listening on http://${HOST}:${boundPort} (pid ${process.pid})`);
+  console.log(`ripple daemon listening on http://${HOST}:${boundPort} (pid ${process.pid})`);
   return { server, port: boundPort, stop };
 }

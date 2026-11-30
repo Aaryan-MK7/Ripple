@@ -37,7 +37,7 @@ export function buildApi(): Hono {
     if (SCAN_MODE === "block" && hasHigh(findings)) {
       return c.json({ error: "blocked by sensitive-content scan", findings }, 400);
     }
-    console.warn("nerveplane: sensitive content flagged:", findings.map((f) => f.kind).join(", "));
+    console.warn("ripple: sensitive content flagged:", findings.map((f) => f.kind).join(", "));
     return null;
   };
 
@@ -141,7 +141,7 @@ export function buildApi(): Hono {
     return c.json(memoryCheckpointStatus(c.req.param("id"), { ack: body.ack ?? true }));
   });
 
-  // Long-poll for actionable work (used by `nerveplane worker`): blocks until an
+  // Long-poll for actionable work (used by `ripple worker`): blocks until an
   // unread DM or a high-severity routed update arrives, else times out. Read-only
   // (the spawned agent turn acks via sync); info events never wake it (cost guard).
   api.post("/agents/:id/next", async (c) => {
@@ -287,7 +287,7 @@ export function buildApi(): Hono {
     }
     // Owner-verified iff the request carries the owner secret (body or header) —
     // CLI `authorize` does; agents calling the MCP tool never have it.
-    const ownerVerified = isOwnerToken(b.owner_token ?? c.req.header("x-nerveplane-owner-token"));
+    const ownerVerified = isOwnerToken(b.owner_token ?? c.req.header("x-ripple-owner-token"));
     return c.json({
       decision: recordDecision({
         title: b.title,

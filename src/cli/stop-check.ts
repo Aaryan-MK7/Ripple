@@ -23,7 +23,7 @@ import type { CheckpointStatus } from "../core/checkpoint.ts";
 export function formatStopReason(messages: InboxMessage[]): string {
   const lines = messages.map((m) => `- 💬 ${m.from ?? "a teammate"}${m.subject ? ` — ${m.subject}` : ""}: ${m.body}`);
   return (
-    `Nerveplane: ${messages.length} new message(s) from teammates before you finish:\n${lines.join("\n")}\n\n` +
+    `Ripple: ${messages.length} new message(s) from teammates before you finish:\n${lines.join("\n")}\n\n` +
     "Reply with the `chat` tool (action='reply', addressed to the sender's thread), or call `sync` for full context. " +
     "If no reply is needed, you can stop."
   );
@@ -33,7 +33,7 @@ export function formatStopReason(messages: InboxMessage[]): string {
 export function formatMemoryNudge(status: CheckpointStatus): string {
   const work = status.signals.join(" and ");
   return (
-    `Nerveplane: this session you have ${work}, but saved no durable memory. ` +
+    `Ripple: this session you have ${work}, but saved no durable memory. ` +
     "Before you finish, call the `memory` tool (action='remember', kind='episode') with where you left off, " +
     "plus any kind='fact' gotchas or decisions — so another agent (even a different CLI) can resume. " +
     "If nothing here is worth keeping, you can stop."

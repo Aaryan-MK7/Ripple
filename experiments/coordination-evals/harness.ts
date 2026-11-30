@@ -2,9 +2,9 @@
  * Tier-A deterministic coordination eval harness (research spike).
  *
  * Measures OUTCOMES (not just detection) of parallel agents WITH vs WITHOUT
- * Nerveplane, on scripted multi-agent scenarios. Two conditions:
+ * Ripple, on scripted multi-agent scenarios. Two conditions:
  *   C0 = uncoordinated: agents make their naive edits blind to each other.
- *   C1 = Nerveplane on: the real sensing/detection surfaces a prior agent's
+ *   C1 = Ripple on: the real sensing/detection surfaces a prior agent's
  *        change, and an agent that is warned before it edits takes its
  *        *coordinated* edit instead — modeling agent reaction deterministically.
  *
@@ -30,7 +30,7 @@ import { buildPlan, isValidMergeOrder, type WorkItem } from "../../src/core/plan
 
 /**
  * C0       = uncoordinated: agents make naive edits blind to each other.
- * C1       = "C1-detect": reactive Nerveplane — an agent that is WARNED in time
+ * C1       = "C1-detect": reactive Ripple — an agent that is WARNED in time
  *            (a prior teammate's change was already sensed) takes its coordinated
  *            edit. If edits are concurrent, the warning arrives too late.
  * C1-plan  = proactive planner — disjoint scopes + merge order are decided UP
@@ -47,7 +47,7 @@ export interface ScenarioAgent {
   consumes?: string[];
   /** the edit when the agent is unaware of teammates (C0, or C1-but-not-warned) */
   naive: FileMap;
-  /** the edit when Nerveplane warned the agent in time (C1) */
+  /** the edit when Ripple warned the agent in time (C1) */
   coordinated: FileMap;
 }
 
@@ -82,7 +82,7 @@ export interface Outcome {
   mergeConflicts: number;
   acceptPass: boolean;
   wastedLoc: number; // edits thrown away (naive edit that had to be redone)
-  warnedAgents: string[]; // agents Nerveplane warned/reassigned before they edited (C1, C1-plan)
+  warnedAgents: string[]; // agents Ripple warned/reassigned before they edited (C1, C1-plan)
   routingHit: number; // |warned ∩ expectWarned| / |expectWarned|  (NaN if none expected)
   routingFalse: number; // |warned \ expectWarned| / |warned|
   mergeOrderCorrect: boolean; // C1-plan: producers ordered before consumers (true for C0/C1 by default)
@@ -110,7 +110,7 @@ function loc(edits: FileMap): number {
 }
 
 /**
- * Did Nerveplane surface, before `agent` edits, a change that affects it?
+ * Did Ripple surface, before `agent` edits, a change that affects it?
  * Uses the REAL routed signal: a prior agent's `files_changed` event touching a
  * file this agent will `touch` (same-file) or a contract it `consumes`.
  */

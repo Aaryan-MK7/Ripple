@@ -8,7 +8,7 @@ import { RIPPLE_HOME } from "../config.ts";
  * stamps records made with it as `owner_verified`, so agents/workers can trust
  * a genuine owner directive instead of an unverifiable "owner approved" chat
  * claim. The secret lives in `RIPPLE_OWNER_TOKEN` or a `0600` file under
- * `~/.nerveplane/` — both the daemon (to verify) and the CLI (to present it)
+ * `~/.ripple/` — both the daemon (to verify) and the CLI (to present it)
  * read the same source. This is a guardrail for the coordination channel, not
  * PKI: it raises the bar without defending against a process with raw FS access.
  */

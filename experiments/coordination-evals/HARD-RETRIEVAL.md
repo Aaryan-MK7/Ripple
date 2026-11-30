@@ -6,7 +6,7 @@
 **Motivation.** The fair dilution sweep (`results.md`) showed that a *single-lookup* fact ("find the CURRENT payments contract → `total`,`currency`") is retrieved correctly by frontier **and** cheap models at every size that fits the window — so scoping/routing was a **cost + capacity** win, not an **accuracy** win. That single-lookup task is too easy: the needle is lexically salient (the query words sit next to the answer), so it's a solved needle-in-a-haystack. This spike removes the three crutches that made retrieval easy and asks whether an *accuracy* gap opens.
 
 ## Hypothesis
-**H8:** On a retrieval task that is **compositional** (answer = join of ≥3 facts at different depths), has **low lexical overlap** (query shares no keywords with the needles → can't be grepped), and requires **disambiguation-by-reasoning** (the authoritative fact is selected by a rule, not a "CURRENT" label), single-agent end-to-end accuracy **degrades as the diluted context grows** (and degrades earlier/worse on smaller-window models), while Nerveplane's **pre-joined, routed facts** keep accuracy ~flat-high at ~constant, tiny context.
+**H8:** On a retrieval task that is **compositional** (answer = join of ≥3 facts at different depths), has **low lexical overlap** (query shares no keywords with the needles → can't be grepped), and requires **disambiguation-by-reasoning** (the authoritative fact is selected by a rule, not a "CURRENT" label), single-agent end-to-end accuracy **degrades as the diluted context grows** (and degrades earlier/worse on smaller-window models), while Ripple's **pre-joined, routed facts** keep accuracy ~flat-high at ~constant, tiny context.
 
 The mechanism claim (the "context engineering" thesis in its strong form): the coordination layer's value is not "search a bigger haystack better" — it's that it **pre-resolves and delivers the already-joined, disambiguated answer-relevant facts**, so the agent never performs fragile multi-hop retrieval over a diluted context.
 
@@ -33,7 +33,7 @@ To answer, the agent must chain (each fact buried at a different depth, none adj
 
 ## Conditions
 - **C_single(size)** — one agent given the whole diluted world at target sizes **10k / 50k / 100k / 150k** tokens (sizes chosen to *fit* both models' windows, so an accuracy gap isn't confounded by overflow — overflow is already characterised separately in `results.md`).
-- **C_routed (≡ oracle / Nerveplane)** — the three pre-joined facts delivered as short routed notes (~a few hundred tokens), size-invariant.
+- **C_routed (≡ oracle / Ripple)** — the three pre-joined facts delivered as short routed notes (~a few hundred tokens), size-invariant.
 - **C_routed doubles as the solvability control.** If C_routed is not ~100%, the task is intrinsically too hard (a *reasoning* failure, not a *retrieval/dilution* failure) and any C_single drop is confounded — so **C_routed ≈ 100% is a required gate before interpreting C_single**.
 - Both conditions allow the model to think (no forced one-liner) so we test *retrieval*, not output formatting.
 

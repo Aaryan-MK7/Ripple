@@ -14,7 +14,7 @@ function canonicalRepoPath(p: string): string {
 }
 
 /**
- * Persisted machine config at ~/.nerveplane/config.json — lets `nerveplane
+ * Persisted machine config at ~/.ripple/config.json — lets `ripple
  * memory setup` remember the chosen memory backend across daemon restarts (env
  * vars don't survive a launchd relaunch). Resolution precedence is always
  * **env var › config.json › default**, so CI/scripts can still override with
@@ -39,7 +39,7 @@ export interface EnrolledWorker {
   lastSeenAt?: string; // refreshed on each interactive registration; drives TTL prune
 }
 
-export interface NerveplaneConfig {
+export interface RippleConfig {
   memory?: {
     mode?: MemoryMode;
     embedder?: Embedder;
@@ -56,10 +56,10 @@ export interface NerveplaneConfig {
 
 export const WORKER_DEFAULTS = { autoEnroll: true, maxConcurrent: 8, pruneDays: 14 } as const;
 
-export function readConfig(): NerveplaneConfig {
+export function readConfig(): RippleConfig {
   try {
     const p = configPath();
-    return existsSync(p) ? (JSON.parse(readFileSync(p, "utf8")) as NerveplaneConfig) : {};
+    return existsSync(p) ? (JSON.parse(readFileSync(p, "utf8")) as RippleConfig) : {};
   } catch {
     return {};
   }
@@ -68,9 +68,9 @@ export function readConfig(): NerveplaneConfig {
 /** Shallow-merge a patch (with a nested merge of `memory` and `workers`) and persist.
  *  The `workers.enrolled` array is replaced wholesale by the patch when present — callers
  *  (enroll/unenroll) always pass the full recomputed array (read-modify-write). */
-export function writeConfig(patch: NerveplaneConfig): NerveplaneConfig {
+export function writeConfig(patch: RippleConfig): RippleConfig {
   const cur = readConfig();
-  const next: NerveplaneConfig = {
+  const next: RippleConfig = {
     ...cur,
     ...patch,
     memory: { ...cur.memory, ...patch.memory },
@@ -83,7 +83,7 @@ export function writeConfig(patch: NerveplaneConfig): NerveplaneConfig {
 
 // --- worker pool config (see src/daemon/worker-pool.ts) ---
 
-export function readWorkersConfig(cfg: NerveplaneConfig = readConfig()) {
+export function readWorkersConfig(cfg: RippleConfig = readConfig()) {
   const w = cfg.workers ?? {};
   return {
     autoEnroll: w.autoEnroll ?? WORKER_DEFAULTS.autoEnroll,
@@ -128,23 +128,23 @@ const isMode = (v: unknown): v is MemoryMode => v === "keyword" || v === "semant
 const isEmbedder = (v: unknown): v is Embedder => v === "openai" || v === "ollama";
 
 /** env `RIPPLE_MEMORY` › config.json `memory.mode` › `keyword`. */
-export function resolveMemoryMode(cfg: NerveplaneConfig = readConfig()): MemoryMode {
+export function resolveMemoryMode(cfg: RippleConfig = readConfig()): MemoryMode {
   if (isMode(process.env.RIPPLE_MEMORY)) return process.env.RIPPLE_MEMORY;
   if (isMode(cfg.memory?.mode)) return cfg.memory!.mode!;
   return "keyword";
 }
 
 /** env `RIPPLE_EMBEDDER` › config.json `memory.embedder` › `none`. */
-export function resolveEmbedder(cfg: NerveplaneConfig = readConfig()): Embedder | "none" {
+export function resolveEmbedder(cfg: RippleConfig = readConfig()): Embedder | "none" {
   if (isEmbedder(process.env.RIPPLE_EMBEDDER)) return process.env.RIPPLE_EMBEDDER;
   if (isEmbedder(cfg.memory?.embedder)) return cfg.memory!.embedder!;
   return "none";
 }
 
-export function resolveOllamaUrl(cfg: NerveplaneConfig = readConfig()): string {
+export function resolveOllamaUrl(cfg: RippleConfig = readConfig()): string {
   return process.env.RIPPLE_OLLAMA_URL ?? cfg.memory?.ollamaUrl ?? "http://127.0.0.1:11434";
 }
 
-export function resolveEmbedderModel(cfg: NerveplaneConfig = readConfig()): string | undefined {
+export function resolveEmbedderModel(cfg: RippleConfig = readConfig()): string | undefined {
   return process.env.RIPPLE_EMBEDDER_MODEL ?? cfg.memory?.embedderModel;
 }

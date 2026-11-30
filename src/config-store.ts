@@ -18,13 +18,13 @@ function canonicalRepoPath(p: string): string {
  * memory setup` remember the chosen memory backend across daemon restarts (env
  * vars don't survive a launchd relaunch). Resolution precedence is always
  * **env var › config.json › default**, so CI/scripts can still override with
- * NERVEPLANE_* env and the interactive picker's choice persists otherwise.
+ * RIPPLE_* env and the interactive picker's choice persists otherwise.
  *
  * Standalone/low-level: computes its own path (no import from config.ts) to
  * avoid an import cycle. Never stores secrets — API keys stay in the environment.
  */
-/** Resolved at call time so NERVEPLANE_HOME set after import (e.g. in tests) is honored. */
-const currentHome = () => process.env.NERVEPLANE_HOME ?? join(homedir(), ".nerveplane");
+/** Resolved at call time so RIPPLE_HOME set after import (e.g. in tests) is honored. */
+const currentHome = () => process.env.RIPPLE_HOME ?? join(homedir(), ".ripple");
 const configPath = () => join(currentHome(), "config.json");
 /** Display path (resolved at import); reads/writes use `configPath()` at call time. */
 export const CONFIG_JSON_PATH = configPath();
@@ -127,24 +127,24 @@ export function setAutoEnroll(on: boolean): void {
 const isMode = (v: unknown): v is MemoryMode => v === "keyword" || v === "semantic" || v === "hybrid";
 const isEmbedder = (v: unknown): v is Embedder => v === "openai" || v === "ollama";
 
-/** env `NERVEPLANE_MEMORY` › config.json `memory.mode` › `keyword`. */
+/** env `RIPPLE_MEMORY` › config.json `memory.mode` › `keyword`. */
 export function resolveMemoryMode(cfg: NerveplaneConfig = readConfig()): MemoryMode {
-  if (isMode(process.env.NERVEPLANE_MEMORY)) return process.env.NERVEPLANE_MEMORY;
+  if (isMode(process.env.RIPPLE_MEMORY)) return process.env.RIPPLE_MEMORY;
   if (isMode(cfg.memory?.mode)) return cfg.memory!.mode!;
   return "keyword";
 }
 
-/** env `NERVEPLANE_EMBEDDER` › config.json `memory.embedder` › `none`. */
+/** env `RIPPLE_EMBEDDER` › config.json `memory.embedder` › `none`. */
 export function resolveEmbedder(cfg: NerveplaneConfig = readConfig()): Embedder | "none" {
-  if (isEmbedder(process.env.NERVEPLANE_EMBEDDER)) return process.env.NERVEPLANE_EMBEDDER;
+  if (isEmbedder(process.env.RIPPLE_EMBEDDER)) return process.env.RIPPLE_EMBEDDER;
   if (isEmbedder(cfg.memory?.embedder)) return cfg.memory!.embedder!;
   return "none";
 }
 
 export function resolveOllamaUrl(cfg: NerveplaneConfig = readConfig()): string {
-  return process.env.NERVEPLANE_OLLAMA_URL ?? cfg.memory?.ollamaUrl ?? "http://127.0.0.1:11434";
+  return process.env.RIPPLE_OLLAMA_URL ?? cfg.memory?.ollamaUrl ?? "http://127.0.0.1:11434";
 }
 
 export function resolveEmbedderModel(cfg: NerveplaneConfig = readConfig()): string | undefined {
-  return process.env.NERVEPLANE_EMBEDDER_MODEL ?? cfg.memory?.embedderModel;
+  return process.env.RIPPLE_EMBEDDER_MODEL ?? cfg.memory?.embedderModel;
 }

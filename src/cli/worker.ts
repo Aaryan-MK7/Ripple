@@ -1,7 +1,7 @@
 import { basename, join } from "node:path";
 import { mkdirSync, readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
 import { api, ensureDaemon, baseUrl } from "../daemon/client.ts";
-import { NERVEPLANE_HOME } from "../config.ts";
+import { RIPPLE_HOME } from "../config.ts";
 import type { WorkResult } from "../core/worker.ts";
 import { getProvider, DEFAULT_AGENT } from "../agents/index.ts";
 import type { AgentProvider, HeadlessOptions, TurnResult } from "../agents/types.ts";
@@ -146,7 +146,7 @@ export async function runWorker(opts: WorkerOptions = {}, runner?: TurnRunner): 
   }
   process.stdout.write(`nerveplane worker: ${name} (${agentId}) via ${provider.label} watching ${cwd}\n  every incoming message wakes a headless turn. Ctrl-C to stop.\n`);
 
-  const sessDir = join(NERVEPLANE_HOME, "workers");
+  const sessDir = join(RIPPLE_HOME, "workers");
   const sessFile = join(sessDir, `${agentId}.json`);
   const logFile = join(sessDir, `${agentId}.log`);
   mkdirSync(sessDir, { recursive: true });

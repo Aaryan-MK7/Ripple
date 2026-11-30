@@ -4,12 +4,12 @@
 # (test owner) get warned — unrelated repos do not. Self-contained/self-cleaning.
 set -eu
 
-NP="${NERVEPLANE:-bun run $(cd "$(dirname "$0")/.." && pwd)/src/index.ts}"
-export NERVEPLANE_HOME="$(mktemp -d)"
-export NERVEPLANE_PORT="${NERVEPLANE_PORT:-7832}"
-API="http://127.0.0.1:${NERVEPLANE_PORT}/api/v1"
+NP="${RIPPLE:-bun run $(cd "$(dirname "$0")/.." && pwd)/src/index.ts}"
+export RIPPLE_HOME="$(mktemp -d)"
+export RIPPLE_PORT="${RIPPLE_PORT:-7832}"
+API="http://127.0.0.1:${RIPPLE_PORT}/api/v1"
 W="$(mktemp -d)"
-cleanup() { $NP stop >/dev/null 2>&1 || true; rm -rf "$W" "$NERVEPLANE_HOME"; }
+cleanup() { $NP stop >/dev/null 2>&1 || true; rm -rf "$W" "$RIPPLE_HOME"; }
 trap cleanup EXIT
 
 mkrepo() { # $1=dir $2=remote
@@ -50,7 +50,7 @@ services:
 YAML
 
 echo "▶ starting daemon + registering one agent per repo…"
-$NP daemon >"$NERVEPLANE_HOME/daemon.log" 2>&1 &
+$NP daemon >"$RIPPLE_HOME/daemon.log" 2>&1 &
 sleep 2
 post() { curl -s -X POST "$API/$1" -H 'content-type: application/json' -d "$2"; }
 aid() { bun -e "console.log((await Bun.stdin.json()).agent_id)"; }

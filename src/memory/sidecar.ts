@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
-import { NERVEPLANE_HOME } from "../config.ts";
+import { RIPPLE_HOME } from "../config.ts";
 import { resolveEmbedder, resolveEmbedderModel, resolveOllamaUrl } from "../config-store.ts";
 
 /**
@@ -14,7 +14,7 @@ import { resolveEmbedder, resolveEmbedderModel, resolveOllamaUrl } from "../conf
  * recall must never break.
  */
 const SIDECAR_SCRIPT = fileURLToPath(new URL("../../sidecar/mem0-sidecar.mjs", import.meta.url));
-const LOCK = join(NERVEPLANE_HOME, "sidecar.lock");
+const LOCK = join(RIPPLE_HOME, "sidecar.lock");
 
 let port: number | null = null;
 let child: ChildProcess | null = null;
@@ -67,10 +67,10 @@ export async function ensureSidecar(): Promise<number | null> {
         env: {
           ...process.env,
           NP_SIDECAR_PORT: "0",
-          NERVEPLANE_HOME,
-          NERVEPLANE_EMBEDDER: resolveEmbedder(),
-          NERVEPLANE_OLLAMA_URL: resolveOllamaUrl(),
-          ...(model ? { NERVEPLANE_EMBEDDER_MODEL: model } : {}),
+          RIPPLE_HOME,
+          RIPPLE_EMBEDDER: resolveEmbedder(),
+          RIPPLE_OLLAMA_URL: resolveOllamaUrl(),
+          ...(model ? { RIPPLE_EMBEDDER_MODEL: model } : {}),
         },
         stdio: "ignore",
       });

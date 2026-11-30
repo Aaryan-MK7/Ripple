@@ -7,18 +7,18 @@ import { resolveMemoryMode, resolveEmbedder } from "./config-store.ts";
  * (cross-repo routing is impossible with per-repo daemons — see plan Part C.5).
  * All durable state lives under ~/.nerveplane/.
  */
-export const NERVEPLANE_HOME =
-  process.env.NERVEPLANE_HOME ?? join(homedir(), ".nerveplane");
+export const RIPPLE_HOME =
+  process.env.RIPPLE_HOME ?? join(homedir(), ".ripple");
 
-export const DB_PATH = join(NERVEPLANE_HOME, "nerveplane.db");
-export const LOCK_PATH = join(NERVEPLANE_HOME, "daemon.lock");
-export const LOG_PATH = join(NERVEPLANE_HOME, "daemon.log");
+export const DB_PATH = join(RIPPLE_HOME, "ripple.db");
+export const LOCK_PATH = join(RIPPLE_HOME, "daemon.lock");
+export const LOG_PATH = join(RIPPLE_HOME, "daemon.log");
 
 export const HOST = "127.0.0.1";
-export const DEFAULT_PORT = Number(process.env.NERVEPLANE_PORT ?? 7734);
+export const DEFAULT_PORT = Number(process.env.RIPPLE_PORT ?? 7735);
 
 /** Sensitive-content scanning of outbound messages/events: block | warn | off. */
-export const SCAN_MODE = ((m) => (m === "warn" || m === "off" ? m : "block"))(process.env.NERVEPLANE_SCAN);
+export const SCAN_MODE = ((m) => (m === "warn" || m === "off" ? m : "block"))(process.env.RIPPLE_SCAN);
 
 /**
  * Memory recall engine: keyword (FTS5, default, zero-config) | semantic (mem0
@@ -50,7 +50,7 @@ export const REPO_POLL_INTERVAL_MS = 5_000;
  * "substantial work" for the Stop-hook memory-checkpoint nudge (core/checkpoint.ts).
  * Recorded decisions and task handoffs always count regardless of this threshold.
  */
-export const MEMORY_CHECKPOINT_MIN_FILES = Number(process.env.NERVEPLANE_MEMORY_CHECKPOINT_MIN_FILES ?? 3);
+export const MEMORY_CHECKPOINT_MIN_FILES = Number(process.env.RIPPLE_MEMORY_CHECKPOINT_MIN_FILES ?? 3);
 
 export interface DaemonLock {
   pid: number;

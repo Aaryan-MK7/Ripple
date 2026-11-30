@@ -9,30 +9,30 @@
  * memory id in `metadata.npId` and hand ranked ids back to the daemon).
  *
  * Config comes from env (set by the daemon's supervisor):
- *   NERVEPLANE_HOME          - dir for the lockfile + mem0's vector_store.db (cwd)
+ *   RIPPLE_HOME          - dir for the lockfile + mem0's vector_store.db (cwd)
  *   NP_SIDECAR_PORT          - port to bind (0 = ephemeral; the daemon reads the lock)
- *   NERVEPLANE_EMBEDDER      - "openai" | "ollama"
+ *   RIPPLE_EMBEDDER      - "openai" | "ollama"
  *   OPENAI_API_KEY           - for the openai embedder
- *   NERVEPLANE_OLLAMA_URL    - ollama base url (default http://127.0.0.1:11434)
- *   NERVEPLANE_EMBEDDER_MODEL- optional model override
+ *   RIPPLE_OLLAMA_URL    - ollama base url (default http://127.0.0.1:11434)
+ *   RIPPLE_EMBEDDER_MODEL- optional model override
  *
  * All writes use `infer:false` so mem0 stores our exact text (no LLM extraction),
  * which is why the LLM config is effectively unused. Local & durable: the
- * "memory" vector store persists to vector_store.db in cwd (NERVEPLANE_HOME).
+ * "memory" vector store persists to vector_store.db in cwd (RIPPLE_HOME).
  */
 import http from "node:http";
 import { writeFileSync, rmSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
 
-const HOME = process.env.NERVEPLANE_HOME || join(homedir(), ".nerveplane");
+const HOME = process.env.RIPPLE_HOME ?? join(homedir(), ".ripple");
 const LOCK = join(HOME, "sidecar.lock");
 const PORT = Number(process.env.NP_SIDECAR_PORT || 0);
-const EMBEDDER = process.env.NERVEPLANE_EMBEDDER === "ollama" ? "ollama" : "openai";
+const EMBEDDER = process.env.RIPPLE_EMBEDDER === "ollama" ? "ollama" : "openai";
 
 mkdirSync(HOME, { recursive: true });
 // mem0's "memory" store persists to a SQLite file (memory.db) in process.cwd(),
-// so anchor cwd to NERVEPLANE_HOME to keep the index under our home dir. Verified
+// so anchor cwd to RIPPLE_HOME to keep the index under our home dir. Verified
 // live: the index survives a restart (no re-embed).
 try {
   process.chdir(HOME);
@@ -44,16 +44,16 @@ function embedderConfig() {
   if (EMBEDDER === "ollama") {
     return {
       provider: "ollama",
-      config: { model: process.env.NERVEPLANE_EMBEDDER_MODEL || "nomic-embed-text", ...(process.env.NERVEPLANE_OLLAMA_URL ? { baseURL: process.env.NERVEPLANE_OLLAMA_URL } : {}) },
+      config: { model: process.env.RIPPLE_EMBEDDER_MODEL || "nomic-embed-text", ...(process.env.RIPPLE_OLLAMA_URL ? { baseURL: process.env.RIPPLE_OLLAMA_URL } : {}) },
     };
   }
-  return { provider: "openai", config: { model: process.env.NERVEPLANE_EMBEDDER_MODEL || "text-embedding-3-small", apiKey: process.env.OPENAI_API_KEY } };
+  return { provider: "openai", config: { model: process.env.RIPPLE_EMBEDDER_MODEL || "text-embedding-3-small", apiKey: process.env.OPENAI_API_KEY } };
 }
 
 // mem0 requires an llm in config even though infer:false never calls it; mirror
 // the embedder's provider so no extra credential/service is required.
 function llmConfig() {
-  if (EMBEDDER === "ollama") return { provider: "ollama", config: { model: process.env.NERVEPLANE_LLM_MODEL || "llama3.2", ...(process.env.NERVEPLANE_OLLAMA_URL ? { baseURL: process.env.NERVEPLANE_OLLAMA_URL } : {}) } };
+  if (EMBEDDER === "ollama") return { provider: "ollama", config: { model: process.env.RIPPLE_LLM_MODEL || "llama3.2", ...(process.env.RIPPLE_OLLAMA_URL ? { baseURL: process.env.RIPPLE_OLLAMA_URL } : {}) } };
   return { provider: "openai", config: { model: "gpt-4o-mini", apiKey: process.env.OPENAI_API_KEY } };
 }
 

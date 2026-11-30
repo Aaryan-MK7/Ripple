@@ -533,7 +533,7 @@ export async function runCli(argv: string[]): Promise<number> {
         const mode = resolveMemoryMode(cfg);
         const embedder = resolveEmbedder(cfg);
         if (!isInteractive()) {
-          process.stdout.write(`nerveplane memory: mode=${mode}${mode !== "keyword" ? ` embedder=${embedder}` : ""} (config: ${CONFIG_JSON_PATH})\n  set interactively on a terminal, or via NERVEPLANE_MEMORY / NERVEPLANE_EMBEDDER.\n`);
+          process.stdout.write(`nerveplane memory: mode=${mode}${mode !== "keyword" ? ` embedder=${embedder}` : ""} (config: ${CONFIG_JSON_PATH})\n  set interactively on a terminal, or via RIPPLE_MEMORY / RIPPLE_EMBEDDER.\n`);
           return 0;
         }
         const pickedMode = await pickMemoryMode(mode);

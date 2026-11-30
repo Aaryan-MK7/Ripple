@@ -39,7 +39,7 @@ test("sidecar mapSearch extracts npIds in rank order and drops id-less results",
 
 // --- graceful fallback: no embedder configured → mem0Backend falls back to keyword ---
 test("mem0Backend.recall falls back to keyword when the sidecar is unavailable", async () => {
-  // default env: no NERVEPLANE_EMBEDDER → ensureSidecar() returns null (no spawn),
+  // default env: no RIPPLE_EMBEDDER → ensureSidecar() returns null (no spawn),
   // so mem0Backend must return keyword results instead of throwing/empty.
   await keywordBackend.write({ id: "mem_fb1", kind: "fact", body: "fallback works via keyword FTS", pinned: false, repoId: "repoFB", createdAt: "2026-07-28T00:00:00Z", updatedAt: "2026-07-28T00:00:00Z" });
   const hits = await mem0Backend.recall("fallback keyword", { repoId: "repoFB" });
@@ -47,31 +47,31 @@ test("mem0Backend.recall falls back to keyword when the sidecar is unavailable",
 });
 
 // --- config precedence: env › config.json › default ---
-const savedMode = process.env.NERVEPLANE_MEMORY;
-const savedEmb = process.env.NERVEPLANE_EMBEDDER;
+const savedMode = process.env.RIPPLE_MEMORY;
+const savedEmb = process.env.RIPPLE_EMBEDDER;
 beforeEach(() => {
-  delete process.env.NERVEPLANE_MEMORY;
-  delete process.env.NERVEPLANE_EMBEDDER;
+  delete process.env.RIPPLE_MEMORY;
+  delete process.env.RIPPLE_EMBEDDER;
 });
 afterEach(() => {
-  if (savedMode === undefined) delete process.env.NERVEPLANE_MEMORY;
-  else process.env.NERVEPLANE_MEMORY = savedMode;
-  if (savedEmb === undefined) delete process.env.NERVEPLANE_EMBEDDER;
-  else process.env.NERVEPLANE_EMBEDDER = savedEmb;
+  if (savedMode === undefined) delete process.env.RIPPLE_MEMORY;
+  else process.env.RIPPLE_MEMORY = savedMode;
+  if (savedEmb === undefined) delete process.env.RIPPLE_EMBEDDER;
+  else process.env.RIPPLE_EMBEDDER = savedEmb;
 });
 
 test("resolveMemoryMode: env wins, else config.json, else keyword", () => {
   expect(resolveMemoryMode({})).toBe("keyword");
   expect(resolveMemoryMode({ memory: { mode: "hybrid" } })).toBe("hybrid"); // config.json
-  process.env.NERVEPLANE_MEMORY = "semantic";
+  process.env.RIPPLE_MEMORY = "semantic";
   expect(resolveMemoryMode({ memory: { mode: "hybrid" } })).toBe("semantic"); // env overrides config
-  process.env.NERVEPLANE_MEMORY = "bogus";
+  process.env.RIPPLE_MEMORY = "bogus";
   expect(resolveMemoryMode({ memory: { mode: "hybrid" } })).toBe("hybrid"); // invalid env ignored → config
 });
 
 test("resolveEmbedder: env › config.json › none", () => {
   expect(resolveEmbedder({})).toBe("none");
   expect(resolveEmbedder({ memory: { embedder: "ollama" } })).toBe("ollama");
-  process.env.NERVEPLANE_EMBEDDER = "openai";
+  process.env.RIPPLE_EMBEDDER = "openai";
   expect(resolveEmbedder({ memory: { embedder: "ollama" } })).toBe("openai");
 });

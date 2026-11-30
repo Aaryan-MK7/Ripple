@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { NERVEPLANE_HOME } from "../config.ts";
+import { RIPPLE_HOME } from "../config.ts";
 
 /**
  * Sensitive-content scanning for the coordination channel. Messages and events
@@ -50,7 +50,7 @@ function shannon(s: string): number {
 
 let denyCache: { mtime: number; words: string[] } | null = null;
 function denyList(): string[] {
-  const path = join(NERVEPLANE_HOME, "deny.txt");
+  const path = join(RIPPLE_HOME, "deny.txt");
   if (!existsSync(path)) return [];
   try {
     const words = readFileSync(path, "utf8")

@@ -4,7 +4,7 @@ import { getRawSqlite } from "../storage/db.ts";
  * Memory backend port (ports-and-adapters). The agent-facing `memory` tool and
  * the hook/worker recall injection only ever talk to this interface, so the
  * retrieval engine is swappable: keyword (FTS5, default, in-binary, zero-dep) now,
- * and a semantic/vector backend later behind `NERVEPLANE_MEMORY=hybrid` with no
+ * and a semantic/vector backend later behind `RIPPLE_MEMORY=hybrid` with no
  * rewrite — because the records live in Nerveplane's own SQLite either way.
  */
 

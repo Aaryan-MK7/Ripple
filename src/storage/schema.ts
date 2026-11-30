@@ -228,7 +228,7 @@ export const memories = sqliteTable(
     tags: text("tags_json", { mode: "json" }).$type<string[]>(),
     pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
     supersedes: text("supersedes"),
-    // populated only when a semantic backend (NERVEPLANE_MEMORY=hybrid) is on
+    // populated only when a semantic backend (RIPPLE_MEMORY=hybrid) is on
     embedding: blob("embedding"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),

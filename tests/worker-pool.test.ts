@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Isolate config + DB to temp dirs BEFORE the modules resolve them. config-store
-// resolves NERVEPLANE_HOME at call time, so setting it here is enough.
+// resolves RIPPLE_HOME at call time, so setting it here is enough.
 const HOME = mkdtempSync(join(tmpdir(), "np-workers-home-"));
-process.env.NERVEPLANE_HOME = HOME;
+process.env.RIPPLE_HOME = HOME;
 
 import { getDb } from "../src/storage/db.ts";
 import { runMigrations } from "../src/storage/migrate.ts";

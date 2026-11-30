@@ -35,3 +35,19 @@ test("cross-origin and opaque browser origins cannot read or mutate local state"
   }
   expect((await app.request("http://localhost/health", { headers: { "sec-fetch-site": "cross-site" } })).status).toBe(403);
 });
+
+test("the live stream flushes readiness without waiting for a heartbeat", async () => {
+  const controller = new AbortController();
+  const response = await app.request("http://localhost:7735/events", { signal: controller.signal });
+  const reader = response.body!.getReader();
+  try {
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/event-stream");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const chunk = await reader.read();
+    expect(new TextDecoder().decode(chunk.value)).toContain("event: ready");
+  } finally {
+    controller.abort();
+    await reader.cancel();
+  }
+}, 2_000);

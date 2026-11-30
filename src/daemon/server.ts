@@ -30,7 +30,8 @@ export async function startDaemon(port: number = DEFAULT_PORT): Promise<DaemonHa
   runMigrations();
 
   const app = buildApp();
-  const server = Bun.serve({ hostname: HOST, port, fetch: app.fetch });
+  // SSE heartbeats arrive every 25s and chat long-polls can wait 50s.
+  const server = Bun.serve({ hostname: HOST, port, idleTimeout: 60, fetch: app.fetch });
   const boundPort = server.port ?? port;
 
   writeLock({

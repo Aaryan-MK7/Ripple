@@ -46,6 +46,9 @@ export function buildApp(): Hono {
       };
       stream.onAbort(stop);
       try {
+        // Flush headers immediately rather than leaving EventSource connecting
+        // until the first event or the 25-second heartbeat.
+        await stream.writeSSE({ event: "ready", data: "{}" });
         while (!stream.closed && !stream.aborted) {
           await stream.sleep(25_000);
           await stream.writeSSE({ event: "heartbeat", data: "{}" });

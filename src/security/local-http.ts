@@ -35,4 +35,7 @@ export const localHttpGuard: MiddlewareHandler = async (c, next) => {
   }
 
   await next();
+  // Streaming helpers set their own cache defaults while constructing the
+  // response. Reassert the local-state policy before returning it to Bun.
+  c.header("Cache-Control", "no-store");
 };

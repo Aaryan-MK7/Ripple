@@ -14,6 +14,7 @@ import { memoryCheckpointStatus } from "../core/checkpoint.ts";
 import { workerPoolStatus, reconcileWorkers } from "../daemon/worker-pool.ts";
 import { listConflicts, resolveConflict, dismissConflict } from "../core/conflicts.ts";
 import { scanServiceGraph, listServices, listContracts, invalidateGraphCache } from "../services/contracts.ts";
+import { ImpactPreviewError, previewImpact } from "../services/impact.ts";
 import { buildJoinPacket } from "../core/join.ts";
 import { recentEvents } from "../core/events.ts";
 import { isOwnerToken } from "../security/owner.ts";
@@ -373,6 +374,16 @@ export function buildApi(): Hono {
   });
   api.get("/services", (c) => c.json({ services: listServices(), contracts: listContracts() }));
   api.get("/contracts", (c) => c.json({ contracts: listContracts() }));
+  api.get("/impact", (c) => {
+    const service = c.req.query("service")?.trim();
+    if (!service) return c.json({ error: "service query parameter is required" }, 400);
+    try {
+      return c.json(previewImpact(service));
+    } catch (err) {
+      if (err instanceof ImpactPreviewError) return c.json({ error: err.message }, 404);
+      throw err;
+    }
+  });
 
   // --- dashboard snapshot + human actions (spec §21) ---
   api.get("/dashboard", (c) =>

@@ -1,87 +1,76 @@
-# Getting Started
+# Getting started
 
-Nerveplane runs as a single **user-level daemon** (`~/.nerveplane/`, port `7734`) spanning all your projects. Agents register into it; it senses your repos and routes coordination signals to the agents that are actually affected.
+Ripple is a local change-impact workbench. It runs one user-level daemon at
+`127.0.0.1:7735`, stores state under `~/.ripple/`, and serves its UI at `/dashboard`.
 
-## Install
+## Install from source
 
-Nerveplane installs via **npm**. It runs on **Bun** (the runtime); **Node** is used only by the optional mem0 semantic-memory sidecar (see [Memory](/guide/memory)) — and `npm` already brings Node, so you're covered.
+This development snapshot is not published to npm. Install Bun ≥ 1.2 and Git:
 
-```bash
-npm i -g nerveplane      # requires Bun ≥ 1.2
+```sh
+git clone https://github.com/Aaryan-MK7/Ripple.git
+cd Ripple
+bun install --frozen-lockfile
+bun run build:dashboard
+bun run daemon
 ```
 
-**From source** (requires Bun ≥ 1.2 and `git`):
+Visit **http://127.0.0.1:7735/dashboard**. Optional semantic memory also requires
+Node and an embedder; neither is required for impact exploration or keyword memory.
 
-```bash
-git clone https://github.com/sumanyumuku98/Nerveplane.git && cd Nerveplane
-bun install && bun run build:dashboard
+Run `bun link` in the checkout for a `ripple` executable. Without it, prefix all
+commands below with `bun run src/index.ts` instead.
+
+## Explore a service's impact
+
+Declare providers, consumers, and test ownership in a `services.yaml`, using real
+repository remote URLs. A complete example is in the repository README.
+
+```sh
+ripple service scan ./services.yaml
+ripple dashboard
 ```
 
-## Run
+Select a service in **Impact explorer**. Direct consumers, indirect consumers,
+and test owners show their reasons and any live agents in matching repositories.
+No agents, messages, or conflicts are created by the preview. An unregistered
+service or a missing graph produces setup guidance rather than a guessed result.
 
-```bash
-nerveplane daemon        # coordination daemon on 127.0.0.1:7734
+## Connect your tools deliberately
+
+Inspect what an adapter would install before writing local CLI configuration:
+
+```sh
+ripple install claude-code --print
+ripple install codex --print
+ripple install opencode --print
+ripple doctor
 ```
 
-The CLI auto-starts the daemon if it isn't running, so in day-to-day use you rarely start it by hand. To keep it running at login: `nerveplane service install`. (From source, prefix commands with `bun run src/index.ts`.)
+Then choose the integration appropriate for your machine. See [CLI agents](/guide/agents)
+and the [security guide](/guide/security), especially before enabling unattended workers.
+Ripple uses its own MCP registration name and does not replace another application's setup.
 
-## One-time setup (recommended)
+## Isolate development state
 
-Run this **once per machine** — it installs the Claude Code hooks at user scope (`~/.claude`, so they apply to every repo), installs a login service so the daemon is always-on, and registers the current repo:
-
-```bash
-nerveplane setup                                          # global hooks + login service + repo
-claude mcp add --scope user nerveplane -- nerveplane mcp  # register the MCP server for all projects
-# restart Claude Code
+```sh
+RIPPLE_HOME=/tmp/my-ripple-session RIPPLE_PORT=8844 bun run daemon
 ```
 
-After this there is **no per-repo setup**: every agent you launch is **auto-registered** by a `SessionStart` hook, and the `PreToolUse` hook injects coordination warnings + direct messages before edits. Add `--no-service` to skip the login service, or `--print` for a dry run.
+The API is local and same-origin, not a remotely authenticated service. Do not
+expose its port to other machines. Previewing impact does not launch autonomous
+workers; worker enrollment and provider permission settings are separate concerns.
 
-## Manual / per-repo setup
+## Verify changes
 
-If you'd rather not install globally:
-
-```bash
-nerveplane init                              # (optional) pre-register this repo — agents register themselves anyway
-claude mcp add nerveplane -- nerveplane mcp  # register the MCP server (HTTP: --transport http http://127.0.0.1:7734/mcp)
-nerveplane install claude-code               # project-scoped hooks in ./.claude (no `claude` CLI? add --with-mcp)
-# restart Claude Code in this directory
-```
-
-`init` is optional — an agent's `register` tool (and the SessionStart hook) register the repo automatically. See [Claude Code Integration](/guide/claude-code) for details.
-
-## Using a different CLI agent
-
-The setup above is for **Claude Code**, but Nerveplane is **agent-agnostic** — the eight MCP tools work with any MCP-capable CLI. **OpenAI Codex** and **opencode** are supported out of the box:
-
-```bash
-nerveplane install codex      # → ~/.codex/config.toml + AGENTS.md
-nerveplane install opencode   # → opencode.json + AGENTS.md
-nerveplane doctor             # which agents are installed + MCP-registered
-```
-
-Hooks (zero-touch auto-register / warning injection) are a Claude Code feature; other CLIs coordinate via the MCP tools + an `AGENTS.md` protocol. See the [CLI Agents guide](/guide/agents) for the full support matrix and per-provider setup.
-
-## See it work
-
-Run two agents in two worktrees of the same repo and have one edit a file. Without the first agent publishing anything, the daemon senses the change and the second agent's next `sync` surfaces it:
-
-```bash
-bun run src/index.ts agents     # who's active
-bun run src/index.ts events     # recent coordination events
-bun run src/index.ts conflicts  # open conflict warnings
-bun run src/index.ts dashboard  # open the live web dashboard
-```
-
-## Verify the conflict engine
-
-A deterministic evaluation harness builds throwaway git worktrees with seeded conflicts and reports precision/recall:
-
-```bash
+```sh
+bun run typecheck
+bun test
 bun run src/index.ts eval
+bun run build:dashboard
+bun run docs:build
 ```
 
-## Next steps
-
-- [Concepts](/guide/concepts) — how sensing, routing, and conflict detection work
-- [CLI Reference](/reference/cli) · [MCP Tools](/reference/mcp-tools) · [Architecture](/reference/architecture)
+Use a temporary `RIPPLE_HOME` for evaluation. Use `NO_COLOR=1` for stable terminal
+assertions and preserve your configured Git identity when fixture repositories
+must comply with local commit-identity checks.

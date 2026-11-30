@@ -1,6 +1,6 @@
 # MCP Tools
 
-Nerveplane exposes **eight consolidated tools** (rather than the spec's 17) to keep the per-turn schema-token cost low. They are served identically over **stdio** (what Claude Code spawns) and **Streamable HTTP** (`/mcp`).
+Ripple exposes **eight consolidated tools** (rather than the spec's 17) to keep the per-turn schema-token cost low. They are served identically over **stdio** (what Claude Code spawns) and **Streamable HTTP** (`/mcp`).
 
 ## `register`
 
@@ -101,6 +101,6 @@ Durable, **cross-agent and cross-CLI** recall — distilled experience an agent 
   "repo_id": "repo_x", "body": "done: webhook handler; next: idempotency keys; gotcha: Stripe retries double-fire on 500" }
 ```
 
-Relevant memories for a repo are also injected automatically at **SessionStart** and into **worker** turns, so a fresh agent is handed prior context without asking. Retrieval is keyword (FTS5, local, zero-config) by default; set `NERVEPLANE_MEMORY=hybrid` with an embedder for semantic recall. See the [Memory guide](/guide/memory).
+Relevant memories for a repo are also injected automatically at **SessionStart** and into **worker** turns, so a fresh agent is handed prior context without asking. Retrieval is keyword (FTS5, local, zero-config) by default; set `RIPPLE_MEMORY=hybrid` with an embedder for semantic recall. See the [Memory guide](/guide/memory).
 
 > The full granular surface (heartbeat, set-status, per-action task endpoints, etc.) is available via the [CLI](/reference/cli) and the local REST API; the MCP layer is intentionally consolidated.

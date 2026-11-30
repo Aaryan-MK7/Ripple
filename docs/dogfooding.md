@@ -1,8 +1,8 @@
-# Dogfooding Nerveplane
+# Dogfooding Ripple
 
-Nerveplane is developed with `dmux` git worktrees (`.dmux/worktrees/*`), i.e. multiple
-coding agents in parallel across branches of this repo — exactly its target use
-case. We run Nerveplane on itself.
+Use isolated Git worktrees to exercise Ripple with parallel agents. The steps
+below describe a manual development scenario, not a claim that unattended agents
+or hooks are already installed on your machine.
 
 ## Setup (once)
 
@@ -13,7 +13,7 @@ bun run src/index.ts init              # register this repo
 bun run src/index.ts install claude-code   # .mcp.json + PreToolUse hook
 ```
 
-Add the snippet from `.claude/nerveplane-instructions.md` to `CLAUDE.md` so each
+Add the snippet from `.claude/ripple-instructions.md` to `CLAUDE.md` so each
 agent calls `register` at startup and `sync` before finalizing.
 
 ## What it catches here
@@ -22,8 +22,9 @@ agent calls `register` at startup and `sync` before finalizing.
   different branches → high warning to both.
 - **Same-package overlap** — edits under `src/services/` from two agents → a
   deduped medium warning.
-- **Contract changes** — editing the REST surface in `src/http/api.ts` or the
-  MCP tool schemas surfaces to agents working against them.
+- **Contract changes** — edits to declared contract files can notify registered
+  consumer-repository agents. Editing arbitrary handler code does not infer a
+  contract change automatically.
 
 ## Watch it live
 

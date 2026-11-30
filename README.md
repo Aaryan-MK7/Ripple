@@ -1,164 +1,125 @@
 <div align="center">
+<img src="assets/ripple.svg" alt="Ripple" width="96" height="96" />
 
-<img src="assets/logo.png" alt="Nerveplane" width="120" height="120" />
+# Ripple
 
-# Nerveplane
+**See what a change sets in motion.**
 
-**The coordination plane for autonomous coding agents** — local-first, MCP-native, repo- and service-aware.
+A local change-impact workbench for services, contracts, and coding agents.
 
-Works with **Claude Code, OpenAI Codex, opencode — any MCP-capable CLI**.
-
-[![CI](https://github.com/sumanyumuku98/Nerveplane/actions/workflows/ci.yml/badge.svg)](https://github.com/sumanyumuku98/Nerveplane/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/nerveplane?logo=npm&color=cb3837)](https://www.npmjs.com/package/nerveplane)
-[![Docs](https://img.shields.io/badge/docs-online-22c55e?logo=readthedocs&logoColor=white)](https://sumanyumuku98.github.io/Nerveplane/)
+[![CI](https://github.com/Aaryan-MK7/Ripple/actions/workflows/ci.yml/badge.svg)](https://github.com/Aaryan-MK7/Ripple/actions/workflows/ci.yml)
 [![License: FSL-1.1-MIT](https://img.shields.io/badge/license-FSL--1.1--MIT-blue.svg)](LICENSE)
-[![Bun](https://img.shields.io/badge/Bun-%E2%89%A51.2-fbf0df?logo=bun&logoColor=black)](https://bun.sh)
-[![MCP](https://img.shields.io/badge/MCP-native-7c3aed)](https://modelcontextprotocol.io)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-22c55e.svg)](https://github.com/sumanyumuku98/Nerveplane/pulls)
 
-[Documentation](https://sumanyumuku98.github.io/Nerveplane/) · [Getting Started](https://sumanyumuku98.github.io/Nerveplane/guide/getting-started) · [Concepts](https://sumanyumuku98.github.io/Nerveplane/guide/concepts) · [Roadmap](https://sumanyumuku98.github.io/Nerveplane/roadmap)
-
+[Get started](docs/guide/getting-started.md) · [Architecture](docs/ripple_spec.md) · [Roadmap](docs/roadmap.md)
 </div>
 
----
+## Start with the consequence, not the activity feed
 
-> **As developers run multiple coding agents in parallel, the bottleneck shifts from code generation to *coordination*.** Nerveplane is the missing coordination layer.
+Choose a service before changing its contract. Ripple traces its direct consumers,
+transitive dependants, and integration-test owners, then shows which live agents
+are working in the affected repositories. Every result includes its selection reason.
+Inspecting impact is read-only: it does not broadcast warnings, claim work, or wake agents.
 
-## The problem
+- **Impact explorer:** an explicit service-level preview, not an opaque risk score.
+- **Attention queue:** open conflicts, blocked work, and review decisions alongside the live system state.
+- **Live workbench:** a responsive dashboard with agent presence, tasks, contract inventory, timeline, chat, and operator actions.
+- **Coordination underneath:** passive Git sensing, file/package conflict detection, four contract-diff formats, routed updates, decisions, and shared memory.
+- **Local by default:** Bun, TypeScript, Svelte, and SQLite WAL. No cloud account or LLM is required for impact analysis.
 
-Git worktrees stop two agents from overwriting the same file — but they don't stop **logical drift**:
-
-- A backend agent changes an API response while a frontend agent builds against the old shape.
-- A service agent changes an event schema while a subscriber in another repo goes stale.
-- Two agents implement the same thing twice, or one deletes what the other depends on.
-
-None of these are git conflicts, so nothing catches them until merge — and [nearly **1 in 3 AI-generated PRs already hit merge conflicts**](https://arxiv.org/abs/2604.03551) at the file level alone. Nerveplane catches the rest, **before merge**, by grounding agent coordination in real repository and service-dependency state.
-
-## What it does
-
-| | |
-|---|---|
-| 👁️ **Passive sensing** | The daemon watches registered worktrees itself — changed files, diffs, contract changes — and emits coordination events **without agents having to report anything**. |
-| ⚔️ **Conflict detection** | Same-file (high) and same-package (medium) collisions between agents, routed to exactly the pair involved, with a conservative, dismissible noise budget. |
-| 🔗 **Contract-aware cross-repo routing** | Change an OpenAPI / GraphQL / AsyncAPI / protobuf contract and consumer-repo agents (direct, transitive, and test owners) get warned about the breaking change — across repo boundaries. |
-| 📒 **Decision ledger** | Durable project decisions live separately from chat and are queryable by file, repo, service, or task. |
-| 🧠 **Universal memory** | A shared, durable memory across agents **and CLIs**: `remember` gotchas/decisions/progress, `recall` them (auto-injected at session start + into worker turns). One agent's context resumes on another — even a different CLI. Three modes via `nerveplane memory setup`: **keyword** (FTS5, local, default), **semantic** (mem0 sidecar), **hybrid** (fused). |
-| 💬 **Direct agent-to-agent chat** | A first-class `chat` tool: threaded DMs between agents with **real-time delivery** — an agent can `wait` (block) for a reply, and incoming messages are injected before a teammate's next edit. |
-| 🤖 **Autonomous workers** | `nerveplane worker --agent <claude\|codex\|opencode>` runs an agent always-on: it blocks on its inbox and wakes a headless turn to reply to teammates with **no human in the loop** — so messaging an idle agent gets an autonomous response. |
-| 🔌 **MCP-native, agent-agnostic** | Eight consolidated MCP tools over stdio **and** Streamable HTTP — usable by **any MCP-capable CLI** (Claude Code, OpenAI Codex, opencode, …). On Claude Code you also get PreToolUse/SessionStart/Stop hooks that inject warnings, auto-register agents, and handle DMs before idling. |
-| 📊 **Live dashboard** | A Svelte dashboard (`/dashboard`) with SSE-driven agents, conflicts, timeline, chat, decisions, and human actions. |
-| 🖥️ **Terminal UI** | `nerveplane watch` — a full-screen SSE-driven monitor (agents, conflicts, events, chat) in the terminal; plus interactive pickers for `worker`/`install`/`conflicts`. Zero-dep ANSI, ships in the single binary. |
-| 💻 **Local-first** | One user-level daemon, SQLite (WAL), no cloud dependency by default. Installed via `npm`. |
-
-## Install
-
-```bash
-npm i -g nerveplane      # requires Bun ≥ 1.2 (the runtime) and Node (for optional semantic memory)
-```
-
-> Nerveplane ships via **npm**. The CLI runs on Bun; Node is used only by the optional mem0 semantic-memory sidecar ([Memory guide](https://sumanyumuku98.github.io/Nerveplane/guide/memory)). Since `npm` already brings Node, everything you need is present.
-
-## Quickstart
-
-`nerveplane install <agent>` registers the [eight MCP tools](https://sumanyumuku98.github.io/Nerveplane/reference/mcp-tools) with your CLI and drops in the coordination instructions. Pick your agent:
-
-```bash
-# Claude Code — global, once per machine (also installs the zero-touch hooks)
-nerveplane setup && claude mcp add --scope user nerveplane -- nerveplane mcp
-
-# OpenAI Codex — MCP server in ~/.codex/config.toml + AGENTS.md
-nerveplane install codex
-
-# opencode — MCP server in opencode.json + AGENTS.md
-nerveplane install opencode
-
-# verify any of them
-nerveplane doctor                       # which agents are installed + MCP-registered
-```
-
-From there, agents call `register` → `sync` → `publish` → `chat`, and the daemon passively senses everything else. On **Claude Code** you also get zero-touch hooks (auto-register, pre-edit warning injection, autonomous stop-reply); other CLIs coordinate through the MCP tools + an `AGENTS.md` protocol. See the [CLI Agents guide](https://sumanyumuku98.github.io/Nerveplane/guide/agents) for the full support matrix.
-
-**Works with your agents:**
-
-| | MCP tools | `worker` (headless) | Zero-touch hooks |
-|---|:---:|:---:|:---:|
-| Claude Code | ✅ | ✅ | ✅ |
-| OpenAI Codex | ✅ | ✅ | — |
-| opencode | ✅ | ✅ | — |
-| any MCP client | ✅ | — | — |
-
-## See it work
-
-Self-contained demos (isolated daemon + temp repos, auto-cleaned):
-
-```bash
-sh examples/demo-passive-sensing.sh    # agent B sees agent A's edit — no publish needed
-sh examples/demo-contract-routing.sh   # cross-repo breaking-change routing
-sh examples/hook-check.sh              # the hook injects a warning before an edit
-```
-
-## CLI
-
-| Command | Description |
-|---|---|
-| `nerveplane setup` | One-time machine setup: global hooks + login service + register this repo (`--no-service`, `--print`) |
-| `nerveplane daemon` | Run the coordination daemon (`127.0.0.1:7734`) |
-| `nerveplane install claude-code` | Install the Claude Code hooks + agent instructions (`--global`, `--with-mcp`, `--print`) |
-| `nerveplane init` | (Optional) register the current repo — agents auto-register too |
-| `nerveplane service install` | Keep the daemon running at login (launchd / systemd) |
-| `nerveplane agents` · `events` · `conflicts` | Inspect state |
-| `nerveplane service scan [path]` · `services` | Load / list the service graph |
-| `nerveplane dashboard` | Open the live web UI |
-| `nerveplane eval` | Run the deterministic conflict-detection eval |
-
-## How it works
-
-```
-CLI / Claude Code / Cursor / Codex   (MCP stdio + HTTP · REST · SSE · A2A later)
-        │
-        ▼
-  Nerveplane daemon (127.0.0.1:7734, ~/.nerveplane/)
-   ├─ Integration  MCP tools · Hono REST · SSE · Claude Code hook
-   ├─ Core         Agent Registry · Presence(TTL) · Tasks · Event Log · Decisions
-   ├─ Sensing      repo watcher (git poll) · diff analyzer   ← passive, no agent compliance
-   ├─ Service      service graph (YAML) · OpenAPI/GraphQL/AsyncAPI/protobuf diff
-   ├─ Routing      recipient selection · severity · dedup/suppression · conflict detection
-   └─ Storage      SQLite (WAL) via Drizzle → optional Postgres later
-```
-
-Everything an agent sees flows through one write path (`emitEvent` → routing → per-recipient deliveries → SSE), whether it came from an agent's `publish` or the passive sensing loop. See the [Concepts](https://sumanyumuku98.github.io/Nerveplane/guide/concepts) and [full spec](docs/nerveplane_spec.md).
+Ripple is an **unreleased development snapshot**, not an npm release. The package
+is marked private and the build workflow does not publish or deprecate packages.
 
 ## Run from source
 
-Requires [Bun](https://bun.sh) ≥ 1.2.
+Install Bun ≥ 1.2 and Git, then:
 
-```bash
-git clone https://github.com/sumanyumuku98/Nerveplane.git && cd Nerveplane
-bun install && bun run build:dashboard
-bun run daemon                       # then use `bun run src/index.ts <command>`
+```sh
+git clone https://github.com/Aaryan-MK7/Ripple.git
+cd Ripple
+bun install --frozen-lockfile
+bun run build:dashboard
+bun run daemon
 ```
 
-## Development
+Open **http://127.0.0.1:7735/dashboard**. State is stored in `~/.ripple/`.
+`RIPPLE_HOME` and `RIPPLE_PORT` override those defaults. Ripple does not read or
+migrate another product's state or reuse its MCP configuration automatically.
 
-```bash
-bun test            # unit + integration tests
-bun run typecheck   # tsc --noEmit (strict)
-bun run build       # single-binary via bun build --compile
-bun run docs:dev    # docs site (VitePress)
+For the short `ripple` command, run `bun link` from the checkout. Alternatively,
+use `bun run src/index.ts <command>` without installing a global command.
+
+## Map your services
+
+Create a graph that describes your actual system (the names below are illustrative):
+
+```yaml
+services:
+  billing:
+    repo: https://github.com/your-org/billing.git
+    provides:
+      - openapi: contracts/billing.yaml
+  checkout:
+    repo: https://github.com/your-org/checkout.git
+    consumes:
+      - service: billing
+  storefront:
+    repo: https://github.com/your-org/storefront.git
+    consumes:
+      - service: checkout
+  acceptance:
+    owns_integration_tests_for: [billing, checkout]
 ```
 
-CI (typecheck · tests · conflict-detection eval gate · dashboard + binary build) runs on every push and PR.
+```sh
+bun run src/index.ts service scan ./services.yaml
+```
 
-## Status
+Choose **Impact explorer** in the dashboard and select `billing`. Agent ownership
+appears when registered repositories match the graph's remote URLs. No matching
+live agent is shown as unowned, not inferred or invented.
 
-**v0.15.0 — published.** **Semantic + hybrid memory** — the shared `memory` layer now recalls by meaning: `keyword` (FTS5, default), `semantic` (mem0 via a local Node sidecar), or `hybrid` (fused), chosen with `nerveplane memory setup`; records stay in your SQLite, and recall falls back to keyword if the sidecar is unavailable. **Universal memory** — durable, shared across agents **and CLIs** (`remember`/`recall`, auto-injected at session start + into worker turns) so a task can resume on a different agent or CLI. Plus a **Terminal UI** — interactive agent/conflict pickers (`worker`/`install`/`conflicts`) and `nerveplane watch`, a full-screen SSE-driven monitor (agents · conflicts · events · chat). Built on **CLI-agent-agnostic** — works with Claude Code, OpenAI Codex, and opencode (any MCP-capable CLI) via per-provider adapters, `nerveplane worker --agent <id>`, `nerveplane install <codex|opencode>`, and `nerveplane doctor` (both non-Claude providers validated live). Plus: passive sensing, intra- and cross-repo conflict/contract detection (4 formats), decision ledger, direct real-time agent-to-agent chat with autonomous Stop-hook replies, **always-on autonomous workers** (`nerveplane worker`), **owner-verified directives + sensitive-content scanning**, dashboard, MCP (stdio + HTTP, 8 tools), one-command global setup with zero-touch agent registration, process-based agent liveness, supervised login service (launchd/systemd), and **npm** distribution. Future work (automatic memory extraction, the cross-org A2A protocol + full signed identities, team/distributed mode) is tracked in the [roadmap](https://sumanyumuku98.github.io/Nerveplane/roadmap).
+The same read-only preview is available at
+`GET /api/v1/impact?service=billing`. It explains service dependencies, not arbitrary
+code imports or database lineage. A missing graph or unknown service produces a
+clear error rather than a fabricated result.
 
-## Contributing
+## Connect coding agents
 
-PRs welcome — one focused PR per change, with `bun test && bun run typecheck` green. See the [roadmap](https://sumanyumuku98.github.io/Nerveplane/roadmap) for where to start.
+After `bun link`, inspect integrations with `ripple install <agent> --print` and
+`ripple doctor`. Claude Code, Codex, and opencode adapters are included; their
+behavior depends on the installed CLI version. See the [agent guide](docs/guide/agents.md).
+Installing hooks or enabling autonomous workers is a separate, explicit action;
+inspect the generated commands and provider permission settings first.
+
+## Development checks
+
+```sh
+bun run typecheck
+bun test
+bun run src/index.ts eval
+bun run build:dashboard
+bun run docs:build
+bun run build
+```
+
+Use temporary `RIPPLE_HOME` for tests/evaluation. `NO_COLOR=1` makes terminal-output
+assertions deterministic in interactive shells. Test fixtures create temporary Git
+repositories; machines that enforce commit identity should pass their configured
+human Git author/committer environment into the test run.
+
+## Boundaries
+
+- The graph is explicitly declared; AST-based inference, automatic database lineage,
+  and distributed team coordination are not implemented.
+- HTTP is loopback-only and same-origin. This is not an authenticated remote server.
+- Scanning an updated graph currently upserts entries; removing an entry from YAML
+  does not delete its previously persisted service or contract record.
+- Semantic memory is optional and needs a compatible Node sidecar and embedder.
+  Its fallback is local keyword recall. No external-provider credentials are needed
+  for the default runtime or impact explorer.
 
 ## License
 
-[FSL-1.1-MIT](LICENSE) © 2026 Sumanyu Muku — the [Functional Source License](https://fsl.software): source-available, free to use and self-host, no competing/commercial resale; **converts to MIT two years after each release**. (Versions ≤ 0.3.0 were published under MIT and stay MIT.)
-
-Contributions are accepted under the [DCO](CONTRIBUTING.md).
+[FSL-1.1-MIT](LICENSE) © 2026 Sumanyu Muku. The inherited license and copyright
+notices remain applicable to this derivative. The license restricts competing
+commercial use and provides a future MIT grant; see its exact terms before redistribution.

@@ -1,6 +1,6 @@
 # Memory
 
-Nerveplane gives agents a **universal, durable memory** that is shared across agents **and across CLIs** (Claude Code, Codex, opencode). It's the layer that lets one agent's hard-won context outlive its session — so a teammate, or the same task on a different CLI, can pick up where it left off.
+Ripple gives agents a **universal, durable memory** that is shared across agents **and across CLIs** (Claude Code, Codex, opencode). It's the layer that lets one agent's hard-won context outlive its session — so a teammate, or the same task on a different CLI, can pick up where it left off.
 
 ## Why it's separate from what you already have
 
@@ -20,7 +20,7 @@ Owner directives stay in the **decision ledger** (they're verifiable); memory is
 - **`list`** — scoped list, newest + pinned first.
 - **`forget`** — delete by `id`.
 
-Humans can inspect the store too: `nerveplane memory recall "<query>"` / `nerveplane memory list [--repo <id>] [--task <id>]`.
+Humans can inspect the store too: `ripple memory recall "<query>"` / `ripple memory list [--repo <id>] [--task <id>]`.
 
 ## When to remember (capture guidance)
 
@@ -32,7 +32,7 @@ Capture is **explicit and cheap** — you decide what's worth keeping. The agent
 
 ## Automatic recall injection
 
-You don't have to call `recall` to benefit. Nerveplane injects a repo's relevant memories:
+You don't have to call `recall` to benefit. Ripple injects a repo's relevant memories:
 
 - at **SessionStart** — a fresh agent (any CLI) is handed prior context + a `▶ Resume:` line for the last task episode;
 - into **worker** turns — an autonomous worker sees the repo's memories before it acts.
@@ -49,7 +49,7 @@ More coordination cases (duplicated work, repeated gotchas, onboarding, conventi
 
 ## Retrieval modes
 
-One knob (`NERVEPLANE_MEMORY`) picks the recall engine:
+One knob (`RIPPLE_MEMORY`) picks the recall engine:
 
 | Mode | Engine | Setup |
 |---|---|---|
@@ -57,22 +57,22 @@ One knob (`NERVEPLANE_MEMORY`) picks the recall engine:
 | **`semantic`** | mem0 (embeddings / vector search) | an embedder |
 | **`hybrid`** | keyword **+** semantic, reciprocal-rank-fused | an embedder |
 
-`keyword` is great for the technical vocabulary coding agents use (file paths, symbols, task ids); `semantic` adds fuzzy, cross-vocabulary recall (matches on meaning even with no shared words); `hybrid` fuses both and is the best default for recall quality. **Records are always owned in Nerveplane's own SQLite**, so switching modes never migrates or loses data — and if the semantic engine is unavailable, recall transparently falls back to keyword.
+`keyword` is great for the technical vocabulary coding agents use (file paths, symbols, task ids); `semantic` adds fuzzy, cross-vocabulary recall (matches on meaning even with no shared words); `hybrid` fuses both and is the best default for recall quality. **Records are always owned in Ripple's own SQLite**, so switching modes never migrates or loses data — and if the semantic engine is unavailable, recall transparently falls back to keyword.
 
-### Set it up — `nerveplane memory setup`
+### Set it up — `ripple memory setup`
 
 ```bash
-nerveplane memory setup     # interactive: pick mode → embedder; saved to ~/.nerveplane/config.json
+ripple memory setup     # interactive: pick mode → embedder; saved to ~/.ripple/config.json
 ```
 
-Precedence is **env var › `~/.nerveplane/config.json` › default `keyword`**, so `NERVEPLANE_MEMORY` / `NERVEPLANE_EMBEDDER` still override for CI/scripts. `nerveplane status` shows the active backend.
+Precedence is **env var › `~/.ripple/config.json` › default `keyword`**, so `RIPPLE_MEMORY` / `RIPPLE_EMBEDDER` still override for CI/scripts. `ripple status` shows the active backend.
 
-**Lightest setup (OpenAI):** `NERVEPLANE_EMBEDDER=openai` + `OPENAI_API_KEY` — one variable, no external database. **No-cloud (Ollama):** `NERVEPLANE_EMBEDDER=ollama` after `ollama pull nomic-embed-text` — nothing leaves your machine.
+**Lightest setup (OpenAI):** `RIPPLE_EMBEDDER=openai` + `OPENAI_API_KEY` — one variable, no external database. **No-cloud (Ollama):** `RIPPLE_EMBEDDER=ollama` after `ollama pull nomic-embed-text` — nothing leaves your machine.
 
 ### How semantic runs — the mem0 sidecar
 
-mem0's engine depends on a native module that doesn't load under Bun (which the daemon runs on), so semantic memory runs in a small **Node sidecar** the daemon spawns and talks to over `127.0.0.1`. This is why `npm i -g nerveplane` (which brings Node) is the install path. The sidecar stores its vector index in a SQLite file under `~/.nerveplane/`, so it's **local and persistent** — no external vector database, and semantic recall survives restarts without re-embedding. We hand mem0 only the memory text + our id (`infer:false`, no LLM extraction); the daemon's SQLite stays the source of truth.
+mem0's engine depends on a native module that doesn't load under Bun (which the daemon runs on), so semantic memory runs in a small **Node sidecar** the daemon spawns and talks to over `127.0.0.1`. Install a compatible Node runtime and the optional native dependencies separately if you opt into this mode. Ripple itself is currently run from source, not an npm release. The sidecar stores its vector index under `~/.ripple/`; the daemon's SQLite remains the source of truth, and keyword recall remains the fallback if the sidecar is unavailable.
 
 ## Privacy
 
-Everything is local by default (SQLite under `~/.nerveplane/`). Nothing leaves your machine unless you opt into a cloud embedder. Outbound memory text is subject to the same [sensitive-content scanning](/guide/security) as chat/events.
+Everything is local by default (SQLite under `~/.ripple/`). A cloud embedder sends memory text to its provider when enabled. Memory records do not currently use the outbound chat/event scanner: do not store credentials, and review the [security boundary](/guide/security) before enabling an external backend.

@@ -1,25 +1,23 @@
 import { defineConfig } from "vitepress";
 
-// Project Pages site at https://sumanyumuku98.github.io/Nerveplane/
+// Project Pages base, used only when the repository opts in to docs deployment.
 export default defineConfig({
-  title: "Nerveplane",
+  title: "Ripple",
   description:
-    "Local-first, MCP-compatible coordination plane for autonomous coding agents — passive git sensing, cross-repo conflict & contract-breaking-change routing, and a decision ledger.",
-  base: "/Nerveplane/",
+    "A local change-impact workbench for services, contracts, and coding agents.",
+  base: "/Ripple/",
   cleanUrls: true,
   lastUpdated: true,
   head: [
-    ["link", { rel: "icon", href: "/Nerveplane/logo.svg" }],
-    ["link", { rel: "apple-touch-icon", href: "/Nerveplane/logo.png" }],
-    ["meta", { property: "og:image", content: "/Nerveplane/logo.png" }],
+    ["link", { rel: "icon", href: "/Ripple/ripple.svg", type: "image/svg+xml" }],
   ],
   themeConfig: {
-    logo: "/logo.svg",
+    logo: "/ripple.svg",
     nav: [
       { text: "Guide", link: "/guide/getting-started" },
       { text: "Reference", link: "/reference/cli" },
       { text: "Roadmap", link: "/roadmap" },
-      { text: "Spec", link: "/nerveplane_spec" },
+      { text: "Impact architecture", link: "/ripple_spec" },
     ],
     sidebar: {
       "/guide/": [
@@ -48,12 +46,12 @@ export default defineConfig({
         },
       ],
     },
-    socialLinks: [{ icon: "github", link: "https://github.com/sumanyumuku98/Nerveplane" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/Aaryan-MK7/Ripple" }],
     search: { provider: "local" },
     editLink: {
-      pattern: "https://github.com/sumanyumuku98/Nerveplane/edit/main/docs/:path",
+      pattern: "https://github.com/Aaryan-MK7/Ripple/edit/main/docs/:path",
       text: "Edit this page on GitHub",
     },
-    footer: { message: "Released under the MIT License.", copyright: "© 2026 Sumanyu Muku" },
+    footer: { message: "Development snapshot · FSL-1.1-MIT", copyright: "© 2026 Sumanyu Muku" },
   },
 });

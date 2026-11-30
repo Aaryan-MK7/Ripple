@@ -1,10 +1,10 @@
-# Contributing to Nerveplane
+# Contributing to Ripple
 
-Thanks for your interest! PRs are welcome — keep them focused, with `bun test && bun run typecheck` green. See the [roadmap](https://sumanyumuku98.github.io/Nerveplane/roadmap) for where to start.
+Thanks for your interest! PRs are welcome — keep them focused, with `bun test && bun run typecheck` green. See the [roadmap](https://aaryan-mk7.github.io/Ripple/roadmap) for where to start.
 
 ## License of contributions
 
-Nerveplane's core is licensed under **[FSL-1.1-MIT](LICENSE)** (source-available; converts to MIT two years after each release).
+Ripple's core is licensed under **[FSL-1.1-MIT](LICENSE)** (source-available; converts to MIT two years after each release).
 
 ## Developer Certificate of Origin (DCO)
 

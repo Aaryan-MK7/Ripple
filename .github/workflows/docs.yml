@@ -3,10 +3,10 @@ name: Docs
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "assets/logo.svg", ".github/workflows/docs.yml", "package.json", "bun.lock"]
+    paths: ["docs/**", "assets/ripple.svg", ".github/workflows/docs.yml", "package.json", "bun.lock"]
   pull_request:
     branches: [main]
-    paths: ["docs/**", "assets/logo.svg", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "assets/ripple.svg", ".github/workflows/docs.yml"]
   workflow_dispatch:
 
 permissions:

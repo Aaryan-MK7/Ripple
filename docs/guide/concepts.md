@@ -2,7 +2,7 @@
 
 ## The four graphs
 
-Nerveplane's routing decisions are grounded in four interlocking graphs:
+Ripple's routing decisions are grounded in four interlocking graphs:
 
 | Graph | Tracks |
 |---|---|
@@ -45,7 +45,7 @@ Warnings are deduped by a stable fingerprint (no re-warning every poll) and **au
 
 ## Contract-aware routing
 
-When a sensed change touches a registered contract spec, Nerveplane diffs the working tree against its **merge-base** baseline (`git show <merge-base>:<path>`). Breaking changes (removed/renamed/retyped response fields, removed endpoints, newly-required request fields for OpenAPI; `BREAKING` criticality for GraphQL) emit a high-severity `api_contract_changed` event and raise `service_contract_conflict` warnings for active consumers — each tagged direct / indirect / test-owner. (AsyncAPI and protobuf are pluggable behind the same interface.)
+When a sensed change touches a registered contract spec, Ripple diffs the working tree against its **merge-base** baseline (`git show <merge-base>:<path>`). Breaking changes (removed/renamed/retyped response fields, removed endpoints, newly-required request fields for OpenAPI; `BREAKING` criticality for GraphQL) emit a high-severity `api_contract_changed` event and raise `service_contract_conflict` warnings for active consumers — each tagged direct / indirect / test-owner. (AsyncAPI and protobuf are pluggable behind the same interface.)
 
 ## The decision ledger
 

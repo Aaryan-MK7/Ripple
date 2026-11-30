@@ -6,7 +6,7 @@ A single user-level Bun daemon exposes four surfaces over one local HTTP server,
 CLI / Claude Code / Cursor / Codex   (MCP stdio + Streamable HTTP · REST · SSE · A2A later)
         │
         ▼
-  Nerveplane daemon (127.0.0.1:7734, ~/.nerveplane/)
+  Ripple daemon (127.0.0.1:7735, ~/.ripple/)
    ├─ Integration  MCP (8 tools) · Hono REST (/api/v1) · SSE (/events) · hooks installer · dashboard (/dashboard)
    ├─ Core         Agent Registry · Presence (process-liveness, TTL fallback) · Task SM · Typed Event Log · Inbox · Decision Ledger · Artifacts
    ├─ Sensing      repo watcher (git poll) · diff analyzer · contract-change detector   ← passive, no agent compliance
@@ -35,4 +35,4 @@ Core tables: `agents`, `capabilities`, `tasks`, `events`, `deliveries` (per-reci
 
 Everything that ends up in an agent's `sync` flows through a single `emitEvent`: it appends a typed event, runs the **routing engine** to compute per-recipient `deliveries`, and notifies the in-process **event bus** (which the `/events` SSE stream and dashboard subscribe to). Whether the event originated from an agent's `publish` or from the passive sensing loop, it takes the same path.
 
-For the complete entity definitions, event taxonomy, and roadmap, see the [full specification](/nerveplane_spec).
+For the complete entity definitions, event taxonomy, and roadmap, see the [full specification](/ripple_spec).

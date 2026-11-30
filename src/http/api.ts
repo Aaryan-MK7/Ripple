@@ -170,7 +170,7 @@ export function buildApi(): Hono {
     const b = await c.req.json();
     const producer = b.producer_agent_id ?? b.producerAgentId;
     if (b.connection_pid && producer) noteConnection(producer, b.connection_pid);
-    const blocked = scanGuard(c, [b.summary, b.body].filter(Boolean).join("\n"));
+    const blocked = scanGuard(c, [b.summary, b.subject, b.body].filter(Boolean).join("\n"));
     if (blocked) return blocked;
     if (b.kind === "message") {
       const res = sendMessage({
@@ -210,7 +210,7 @@ export function buildApi(): Hono {
     const b = await c.req.json();
     const sender = b.agent_id ?? b.agentId ?? b.sender_agent_id ?? b.senderAgentId;
     if (b.connection_pid && sender) noteConnection(sender, b.connection_pid);
-    const blocked = scanGuard(c, b.body);
+    const blocked = scanGuard(c, [b.subject, b.body].filter(Boolean).join("\n"));
     if (blocked) return blocked;
     return c.json(
       sendChat({
@@ -228,7 +228,7 @@ export function buildApi(): Hono {
   api.post("/chat/reply", async (c) => {
     const b = await c.req.json();
     if (b.connection_pid && (b.agent_id ?? b.agentId)) noteConnection(b.agent_id ?? b.agentId, b.connection_pid);
-    const blocked = scanGuard(c, b.body);
+    const blocked = scanGuard(c, [b.subject, b.body].filter(Boolean).join("\n"));
     if (blocked) return blocked;
     return c.json(
       replyChat({
@@ -395,6 +395,8 @@ export function buildApi(): Hono {
 
   api.post("/announce", async (c) => {
     const b = await c.req.json();
+    const blocked = scanGuard(c, [b.subject, b.body].filter(Boolean).join("\n"));
+    if (blocked) return blocked;
     const sent = broadcast({ from: b.from, subject: b.subject, body: b.body, priority: b.priority });
     return c.json({ ok: true, sent });
   });

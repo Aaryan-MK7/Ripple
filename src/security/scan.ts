@@ -48,7 +48,6 @@ function shannon(s: string): number {
   return h;
 }
 
-let denyCache: { mtime: number; words: string[] } | null = null;
 function denyList(): string[] {
   const path = join(RIPPLE_HOME, "deny.txt");
   if (!existsSync(path)) return [];
@@ -79,7 +78,7 @@ export function scanSecrets(text: string | null | undefined): Finding[] {
   const lower = text.toLowerCase();
   for (const w of denyList()) {
     if (lower.includes(w)) {
-      findings.push({ kind: `denied:${w}`, severity: "high" });
+      findings.push({ kind: "denied-content", severity: "high" });
       break;
     }
   }

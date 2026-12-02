@@ -10,8 +10,8 @@ export default defineConfig({
   build: { outDir: "dist", emptyOutDir: true, assetsInlineLimit: 100_000_000 },
   server: {
     proxy: {
-      "/api": "http://127.0.0.1:7734",
-      "/events": { target: "http://127.0.0.1:7734", ws: false },
+      "/api": "http://127.0.0.1:7735",
+      "/events": { target: "http://127.0.0.1:7735", ws: false },
     },
   },
 });

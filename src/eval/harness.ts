@@ -7,11 +7,10 @@ import { resetPackageCache } from "../repo/packages.ts";
 import { detectConflictsForRepo, type ConflictKind } from "../conflicts/detect.ts";
 
 /**
- * Deterministic conflict-detection eval (plan M2.6). Builds a real git repo with
+ * Ripple's deterministic conflict-detection gate. Builds a real git repo with
  * N worktrees, applies scripted edits with ground-truth labels, drives sensing +
  * detection directly (no timer, no live LLM), and scores precision / recall /
- * noise. This is the M2 quality gate; dmux dogfooding is the separate
- * qualitative check.
+ * noise. Scripted ground truth is a regression check, not a live-agent benchmark.
  */
 
 export interface ScenarioAgent {
@@ -64,9 +63,9 @@ function normalizePair(a: string, b: string): string {
 }
 
 export async function runScenario(spec: ScenarioSpec): Promise<ScenarioResult> {
-  const repo = mkdtempSync(join(tmpdir(), "np-eval-"));
+  const repo = mkdtempSync(join(tmpdir(), "ripple-eval-"));
   git(repo, "init", "-q", "-b", "main");
-  git(repo, "config", "user.email", "eval@np.dev");
+  git(repo, "config", "user.email", "eval@example.invalid");
   git(repo, "config", "user.name", "eval");
   writeFileMk(join(repo, "README.md"), "# eval\n");
   for (const dir of spec.manifests ?? []) {
@@ -81,7 +80,7 @@ export async function runScenario(spec: ScenarioSpec): Promise<ScenarioResult> {
   // Each agent gets its own worktree + branch; apply its edits there.
   const idByName = new Map<string, string>();
   let repoId = "";
-  const root = mkdtempSync(join(tmpdir(), "np-eval-wt-"));
+  const root = mkdtempSync(join(tmpdir(), "ripple-eval-wt-"));
   for (const a of spec.agents) {
     const wt = join(root, a.name);
     git(repo, "worktree", "add", "-q", "-b", `feat-${a.name}`, wt);

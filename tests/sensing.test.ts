@@ -10,7 +10,7 @@ import { recentEvents } from "../src/core/events.ts";
 import { getWorktreeState, getRepoInfo } from "../src/repo/git.ts";
 import { agentWorktreeState } from "../src/storage/schema.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-sense-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-sense-")), "test.db"));
 runMigrations();
 
 function git(cwd: string, ...args: string[]) {
@@ -20,7 +20,7 @@ function git(cwd: string, ...args: string[]) {
 }
 
 function makeRepo(): string {
-  const dir = mkdtempSync(join(tmpdir(), "np-gitrepo-"));
+  const dir = mkdtempSync(join(tmpdir(), "ripple-gitrepo-"));
   git(dir, "init", "-q", "-b", "main");
   git(dir, "config", "user.email", "t@t.dev");
   git(dir, "config", "user.name", "t");

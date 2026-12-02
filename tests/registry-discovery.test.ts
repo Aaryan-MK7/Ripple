@@ -9,7 +9,7 @@ import { getDb } from "../src/storage/db.ts";
 import { runMigrations } from "../src/storage/migrate.ts";
 import { agents, capabilities } from "../src/storage/schema.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-discovery-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-discovery-")), "test.db"));
 runMigrations();
 const created: string[] = [];
 

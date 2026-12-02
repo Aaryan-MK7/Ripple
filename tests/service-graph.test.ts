@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseServiceGraph, ServiceGraph, type ServiceNode } from "../src/services/graph.ts";
+import { parseServiceGraph, ServiceGraph, type ServiceNode } from "../src/impact/graph.ts";
 
 test("reverse traversal preserves explicit, inferred, BFS and test-owner ordering", () => {
   const graph = parseServiceGraph(`services:

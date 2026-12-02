@@ -8,7 +8,7 @@ import { recordDecision } from "../src/core/decisions.ts";
 import { scanSecrets, hasHigh } from "../src/security/scan.ts";
 import { isOwnerToken } from "../src/security/owner.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-sec-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-sec-")), "test.db"));
 runMigrations();
 
 // --- owner token ---

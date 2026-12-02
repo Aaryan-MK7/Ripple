@@ -53,13 +53,13 @@ export function sendMessage(input: SendMessageInput): { id: string } {
     createdAt: nowIso(),
   };
   db.insert(messages).values(row).run();
-  // Wake live subscribers (SSE dashboard + the chat long-poll). This makes both
+  // Wake live subscribers (SSE workbench + the chat long-poll). This makes both
   // `publish kind='message'` and the `chat` tool deliver in real time.
   bus.emitMessage(row);
   return { id };
 }
 
-/** Human action (spec §21.3): broadcast an announcement to all active agents. */
+/** Human action: broadcast an announcement to all active agents. */
 export function broadcast(input: { from?: string | null; subject?: string; body: string; priority?: Severity }): number {
   const active = discoverAgents();
   let sent = 0;

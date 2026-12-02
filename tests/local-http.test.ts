@@ -3,6 +3,22 @@ import { buildApp } from "../src/http/app.ts";
 
 const app = buildApp();
 
+test("workbench and legacy bookmarks serve the same secured Ripple UI", async () => {
+  const canonical = await app.request("http://localhost:7735/workbench");
+  const legacy = await app.request("http://localhost:7735/dashboard");
+  for (const response of [canonical, legacy]) {
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/html");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+  }
+  const html = await canonical.text();
+  expect(html).toContain("Ripple — Change-impact workbench");
+  expect(await legacy.text()).toBe(html);
+  expect(await (await app.request("http://localhost:7735/")).text()).toContain("/workbench");
+});
+
 test("local CLI requests and same-origin browser requests remain available", async () => {
   for (const address of ["localhost", "127.0.0.1", "[::1]"]) {
     const origin = `http://${address}:7735`;

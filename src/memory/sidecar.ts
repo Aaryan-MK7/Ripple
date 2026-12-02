@@ -7,13 +7,13 @@ import { resolveEmbedder, resolveEmbedderModel, resolveOllamaUrl } from "../conf
 
 /**
  * Supervises the mem0 **Node** sidecar (the daemon runs on Bun, which can't load
- * mem0's native better-sqlite3). Lazily spawns `node sidecar/mem0-sidecar.mjs`,
+ * mem0's native better-sqlite3). Lazily spawns `node extensions/semantic-memory/mem0-sidecar.mjs`,
  * discovers its port via ~/.ripple/sidecar.lock, health-checks it, and
  * proxies /add /search /delete over 127.0.0.1. If Node/embedder/mem0 is missing
  * or it won't come up, every call returns null so callers fall back to keyword —
  * recall must never break.
  */
-const SIDECAR_SCRIPT = fileURLToPath(new URL("../../sidecar/mem0-sidecar.mjs", import.meta.url));
+const SIDECAR_SCRIPT = fileURLToPath(new URL("../../extensions/semantic-memory/mem0-sidecar.mjs", import.meta.url));
 const LOCK = join(RIPPLE_HOME, "sidecar.lock");
 
 let port: number | null = null;
@@ -66,7 +66,7 @@ export async function ensureSidecar(): Promise<number | null> {
       child = spawn(node, [SIDECAR_SCRIPT], {
         env: {
           ...process.env,
-          NP_SIDECAR_PORT: "0",
+          RIPPLE_MEMORY_PORT: "0",
           RIPPLE_HOME,
           RIPPLE_EMBEDDER: resolveEmbedder(),
           RIPPLE_OLLAMA_URL: resolveOllamaUrl(),

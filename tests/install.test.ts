@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { installClaudeCode } from "../src/install/claude-code.ts";
 
 function tmp() {
-  return mkdtempSync(join(tmpdir(), "np-install-"));
+  return mkdtempSync(join(tmpdir(), "ripple-install-"));
 }
 
 test("default install: PreToolUse + SessionStart hooks + instructions + CLAUDE.md import, no .mcp.json", () => {
@@ -45,6 +45,16 @@ test("CLAUDE.md import is idempotent across re-runs", () => {
   installClaudeCode(dir);
   const matches = readFileSync(join(dir, "CLAUDE.md"), "utf8").match(/ripple-instructions\.md/g) ?? [];
   expect(matches.length).toBe(1);
+});
+
+test("installed Ripple guidance separates evidence, handoff, and owner authority", () => {
+  const dir = tmp();
+  installClaudeCode(dir);
+  const instructions = readFileSync(join(dir, ".claude", "ripple-instructions.md"), "utf8");
+  expect(instructions).toContain("Ripple workbench");
+  expect(instructions).toContain("owner_verified: true");
+  expect(instructions).toContain("episode");
+  expect(instructions).toContain("credentials");
 });
 
 test("--with-mcp writes a project .mcp.json with the ripple server", () => {

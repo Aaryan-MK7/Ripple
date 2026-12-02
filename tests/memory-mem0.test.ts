@@ -9,10 +9,10 @@ import { mem0Backend } from "../src/memory/mem0-backend.ts";
 import { keywordBackend } from "../src/memory/backend.ts";
 import { resolveMemoryMode, resolveEmbedder } from "../src/config-store.ts";
 // @ts-expect-error - the sidecar is an untyped Node .mjs; we only pull the pure mapSearch helper
-import { mapSearch } from "../sidecar/mem0-sidecar.mjs";
+import { mapSearch } from "../extensions/semantic-memory/mem0-sidecar.mjs";
 import type { MemoryHit } from "../src/memory/backend.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-mem0-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-mem0-")), "test.db"));
 runMigrations();
 
 const hit = (id: string, pinned = false): MemoryHit => ({ id, kind: "note", body: id, pinned, createdAt: "2026-07-28T00:00:00Z", updatedAt: "2026-07-28T00:00:00Z" });

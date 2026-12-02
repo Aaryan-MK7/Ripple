@@ -1,7 +1,7 @@
 import { sqliteTable, text, integer, blob, primaryKey, index } from "drizzle-orm/sqlite-core";
 
 /**
- * Schema mirrors docs/ripple_spec.md §12, scoped to the MVP, with two
+ * Ripple workspace schema, with two
  * additions called out in the plan (Part C): `sync_markers` (per-agent read
  * cursors so `sync` returns only new routed items) and `suppressions`
  * (dedup / noise control — precision is the binding constraint, Part C.4).

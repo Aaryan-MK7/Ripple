@@ -1,57 +1,66 @@
-# CLI Reference
+# Ripple CLI commands
 
-All commands talk to the user-level daemon over its local REST API and auto-start it if needed.
+Run `ripple --help` for the current executable's command list. During source
+work, `bun run src/index.ts <command>` exposes the same interface. Commands that
+need the runtime can start it; help, version, and print-only inspection do not
+need to create a workspace session.
 
-## Daemon
+## Start and inspect
 
-| Command | Description |
+| Command | Effect |
 |---|---|
-| `ripple daemon` | Run the coordination daemon in the foreground (`127.0.0.1:7735`). |
-| `ripple status` | Show daemon status and health. |
-| `ripple stop` | Stop the running daemon. |
+| `ripple daemon` | Start the foreground local runtime at the configured loopback port. |
+| `ripple status` | Inspect the lock, health, memory mode, and service installation. |
+| `ripple stop` | Ask the current local runtime to stop. |
+| `ripple workbench` | Open the browser workbench. |
+| `ripple workbench --print` | Print its URL without starting a runtime or browser. |
+| `ripple watch [--once]` | Follow the terminal view, or print one snapshot. |
 
-## Setup
+Existing `dashboard` commands and `/dashboard` bookmarks remain aliases; the
+canonical operator entry point is `/workbench`.
 
-| Command | Description |
+## Map reach and review work
+
+| Command | Effect |
 |---|---|
-| `ripple setup` | One-time machine setup: global Claude Code hooks + login service + register this repo. Flags: `--no-service`, `--print`. |
-| `ripple install claude-code` | Install Claude Code hooks + agent instructions. Flags: `--global` (user scope `~/.claude`, applies to all repos), `--with-mcp` (write a project `.mcp.json`), `--print` (dry run). |
-| `ripple init` | (Optional) register the current repo. Agents auto-register via the SessionStart hook and the `register` tool, so this is rarely needed. |
-
-## Project
-
-| Command | Description |
-|---|---|
-| `ripple agents` | List active agents (status, branch, capabilities). |
-| `ripple events` | Show recent coordination events. |
-| `ripple conflicts` | List open conflict warnings. |
-| `ripple conflicts resolve <id>` | Mark a conflict resolved. |
-| `ripple conflicts dismiss <id>` | Dismiss a conflict and suppress its re-raise. |
-
-## Services & contracts
-
-| Command | Description |
-|---|---|
-| `ripple service scan [path]` | Load a `services.yaml` into the service graph (defaults to `./services.yaml`). |
+| `ripple service scan [path]` | Scan a service graph; default path is `./services.yaml`. |
 | `ripple services` | List registered services and contracts. |
+| `ripple agents` | Show live sessions and capabilities. |
+| `ripple events` | Read recent workspace signals. |
+| `ripple conflicts` | Inspect open warnings; a terminal can offer a picker. |
+| `ripple conflicts resolve <id>` | Mark the selected warning resolved. |
+| `ripple conflicts dismiss <id>` | Dismiss and suppress the warning fingerprint. |
+| `ripple eval` | Run the deterministic detection precision/recall/noise gate. |
 
-## Dashboard & evaluation
+Impact preview is available through the workbench and `GET /api/v1/impact`; there
+is no separate CLI impact subcommand in this snapshot.
 
-| Command | Description |
-|---|---|
-| `ripple dashboard` | Open the live web dashboard in your browser. |
-| `ripple eval` | Run the deterministic conflict-detection eval (prints precision/recall/noise). |
+## Connect tools deliberately
 
-## Integration entrypoints
+`ripple install <claude-code|codex|opencode> --print` previews adapter changes.
+Remove `--print` to install. Claude supports `--global` and `--with-mcp`.
+`ripple doctor` inspects setup; adding `--run` performs a live provider turn.
 
-Usually invoked by tools, not humans:
+`ripple setup --print` previews machine-wide setup, including hooks and optional
+login service registration. `ripple init` registers the current repository.
+`ripple service install` and `ripple service uninstall` manage the login service.
 
-| Command | Description |
-|---|---|
-| `ripple mcp` | Run the stdio MCP server (spawned by Claude Code / Cursor / Codex). |
-| `ripple hook` | `PreToolUse` hook entrypoint (reads JSON on stdin). |
-| `ripple session-start` | `SessionStart` hook entrypoint — auto-registers the agent for the current worktree. |
+## Provenance, memory, and workers
 
-> During development, prefix with `bun run src/index.ts` (e.g. `bun run src/index.ts agents`). A compiled binary (`bun run build`) exposes them directly as `ripple <command>`.
+- `ripple owner init`: create a protected secret without displaying it.
+- `ripple authorize "<title>" [-m "<detail>"] [--repo <id>|--all]`: record a verified
+  owner decision; current-repository scope is the default.
+- `ripple memory setup`, `recall "<query>"`, `list [--repo <id>] [--task <id>]`:
+  configure or inspect recall.
+- `ripple worker --agent <id> --print`: inspect a headless invocation.
+- `ripple worker enable`, `disable`, `auto <on|off>`, and `ripple workers`:
+  manage and inspect enrollment.
 
-State lives under `~/.ripple/` — override with the `RIPPLE_HOME` environment variable.
+Read [worker sessions](/workflows/worker-sessions) before running a provider and
+[local trust](/architecture/local-trust) before widening its permissions.
+
+## Integration entry points
+
+`mcp`, `hook`, `session-start`, and `stop-check` are usually started by clients or
+hooks rather than typed manually. They share the same local state under
+`~/.ripple/`. `RIPPLE_HOME` and `RIPPLE_PORT` provide isolated overrides.

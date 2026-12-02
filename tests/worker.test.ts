@@ -10,10 +10,10 @@ import { emitEvent } from "../src/core/events.ts";
 import { waitForWork } from "../src/core/worker.ts";
 import { buildWorkerPrompt, buildClaudeArgs } from "../src/cli/worker.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-worker-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-worker-")), "test.db"));
 runMigrations();
 
-const REPO = mkdtempSync(join(tmpdir(), "np-worker-repo-"));
+const REPO = mkdtempSync(join(tmpdir(), "ripple-worker-repo-"));
 async function pair(s: string) {
   const a = await registerAgent({ name: "a" + s, repoPath: REPO, worktreePath: REPO + "/wt-a-" + s });
   const b = await registerAgent({ name: "b" + s, repoPath: REPO, worktreePath: REPO + "/wt-b-" + s });

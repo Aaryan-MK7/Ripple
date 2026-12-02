@@ -7,7 +7,7 @@ import { getDb } from "../storage/db.ts";
 import { agentWorktreeState } from "../storage/schema.ts";
 import { nowIso } from "../core/util.ts";
 import { detectConflictsForRepo } from "../conflicts/detect.ts";
-import { detectContractChanges, resetContractDetection } from "../services/detect.ts";
+import { detectContractChanges, resetContractDetection } from "../impact/detect.ts";
 
 /**
  * Passive sensing engine (plan Part C.1 — the core of M1's differentiation).

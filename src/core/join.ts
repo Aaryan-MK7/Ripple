@@ -13,7 +13,7 @@ export interface JoinPacket {
 }
 
 /**
- * Onboarding state handed to an agent at registration (spec §13.1/§19): who is
+ * Onboarding state handed to an agent at registration: who is
  * active, what's open, recent durable decisions, current blockers, and any
  * updates already routed to it — so a late-joining agent gets project state
  * without reading the whole event history.

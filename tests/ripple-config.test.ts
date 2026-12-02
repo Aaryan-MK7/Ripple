@@ -5,7 +5,7 @@ import { join } from "node:path";
 function readConfiguration(overrides: Record<string, string> = {}) {
   const env = { ...process.env };
   for (const key of Object.keys(env)) {
-    if (key.startsWith("RIPPLE_") || key.startsWith("NERVEPLANE_")) delete env[key];
+    if (key.startsWith("RIPPLE_") || key.startsWith("OTHER_APP_")) delete env[key];
   }
   const result = Bun.spawnSync(
     [process.execPath, "--eval", `
@@ -28,10 +28,10 @@ function readConfiguration(overrides: Record<string, string> = {}) {
   };
 }
 
-test("Ripple defaults are isolated from the original product's home and port", () => {
+test("Ripple defaults do not depend on another application's settings", () => {
   const config = readConfiguration({
-    NERVEPLANE_HOME: "/tmp/unrelated-application",
-    NERVEPLANE_PORT: "7777",
+    OTHER_APP_HOME: "/tmp/unrelated-application",
+    OTHER_APP_PORT: "7777",
   });
   expect(config.home).toBe(join(homedir(), ".ripple"));
   expect(config.database).toBe(join(homedir(), ".ripple", "ripple.db"));

@@ -1,0 +1,20 @@
+# Ripple commerce map: inspect billing's downstream reach in Impact lab.
+# Repository remotes are illustrative; replace them with actual repositories.
+services:
+  billing:
+    repo: https://github.com/example/billing.git
+    provides:
+      - openapi: contracts/billing.yaml
+  checkout:
+    repo: https://github.com/example/checkout.git
+    consumes:
+      - service: billing
+  storefront:
+    repo: https://github.com/example/storefront.git
+    consumes:
+      - service: checkout
+  acceptance:
+    repo: https://github.com/example/acceptance.git
+    owns_integration_tests_for: [billing, checkout]
+  catalog:
+    repo: https://github.com/example/catalog.git

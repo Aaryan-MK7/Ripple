@@ -1,7 +1,7 @@
 /**
  * Provider abstraction for CLI coding agents (Claude Code, Codex, opencode, …).
  *
- * Ripple's coordination substrate — the MCP tools, REST API, and daemon — is
+ * Ripple's local workspace interfaces — the MCP tools, REST API, and daemon — is
  * already vendor-neutral: any MCP-capable CLI can drive it. What differs per CLI
  * is (1) the headless invocation the worker uses to wake a turn, and (2) how you
  * register an MCP server + agent instructions for it. Each of those quirks lives

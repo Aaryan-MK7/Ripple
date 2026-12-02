@@ -17,7 +17,7 @@ const stamp = "2026-01-01T00:00:00.000Z";
 
 beforeEach(() => {
   closeDb();
-  getDb(join(mkdtempSync(join(tmpdir(), "np-chat-history-")), "test.db"));
+  getDb(join(mkdtempSync(join(tmpdir(), "ripple-chat-history-")), "test.db"));
   runMigrations();
 });
 

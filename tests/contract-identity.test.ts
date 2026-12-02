@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { nowIso } from "../src/core/util.ts";
-import { contractForChangedFile, getContract, invalidateGraphCache, listContracts, listServices, scanServiceGraph } from "../src/services/contracts.ts";
+import { contractForChangedFile, getContract, invalidateGraphCache, listContracts, listServices, scanServiceGraph } from "../src/impact/contracts.ts";
 import { closeDb, getDb, getRawSqlite } from "../src/storage/db.ts";
 import { runMigrations } from "../src/storage/migrate.ts";
 import { contracts, events, repos } from "../src/storage/schema.ts";
@@ -11,7 +11,7 @@ import { contracts, events, repos } from "../src/storage/schema.ts";
 let dir: string;
 beforeEach(() => {
   closeDb();
-  dir = mkdtempSync(join(tmpdir(), "np-contract-id-"));
+  dir = mkdtempSync(join(tmpdir(), "ripple-contract-id-"));
   getDb(join(dir, "test.db"));
   runMigrations();
   invalidateGraphCache();

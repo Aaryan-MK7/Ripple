@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { bus } from "../src/core/events.ts";
 import { isoMsAgo, nowIso } from "../src/core/util.ts";
 import { buildApi } from "../src/http/api.ts";
-import { invalidateGraphCache, scanServiceGraph } from "../src/services/contracts.ts";
-import { ServiceGraph } from "../src/services/graph.ts";
-import { ImpactPreviewError, previewImpact, type ImpactPreview } from "../src/services/impact.ts";
+import { invalidateGraphCache, scanServiceGraph } from "../src/impact/contracts.ts";
+import { ServiceGraph } from "../src/impact/graph.ts";
+import { ImpactPreviewError, previewImpact, type ImpactPreview } from "../src/impact/impact.ts";
 import { closeDb, getDb, getRawSqlite } from "../src/storage/db.ts";
 import { runMigrations } from "../src/storage/migrate.ts";
 import { agents, repos, services } from "../src/storage/schema.ts";
@@ -17,7 +17,7 @@ let dir: string;
 
 beforeEach(() => {
   closeDb();
-  dir = mkdtempSync(join(tmpdir(), "np-impact-"));
+  dir = mkdtempSync(join(tmpdir(), "ripple-impact-"));
   getDb(join(dir, "test.db"));
   runMigrations();
   invalidateGraphCache();

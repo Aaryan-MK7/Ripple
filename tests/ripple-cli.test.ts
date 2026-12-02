@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
-import { mkdtempSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-function runCli(args: string[], home: string) {
-  const env: NodeJS.ProcessEnv = { ...process.env, RIPPLE_HOME: home };
+function runCli(args: string[], home: string, overrides: NodeJS.ProcessEnv = {}) {
+  const env: NodeJS.ProcessEnv = { ...process.env, RIPPLE_HOME: home, ...overrides };
   delete env.RIPPLE_OWNER_TOKEN;
   return Bun.spawnSync([process.execPath, "run", "src/index.ts", ...args], {
     cwd: join(import.meta.dir, ".."),
@@ -16,7 +16,18 @@ test("the executable identifies itself as Ripple", () => {
   const result = runCli(["--help"], mkdtempSync(join(tmpdir(), "ripple-help-")));
   expect(result.exitCode).toBe(0);
   expect(result.stdout.toString()).toContain("Usage: ripple <command>");
-  expect(result.stdout.toString()).not.toContain("nerveplane");
+  expect(result.stdout.toString()).toContain("see what a change sets in motion");
+  expect(result.stdout.toString()).toContain("workbench");
+});
+
+test("workbench and its alias print the canonical URL without creating state", () => {
+  for (const command of ["workbench", "dashboard"]) {
+    const home = join(mkdtempSync(join(tmpdir(), "ripple-print-")), "unused-state");
+    const result = runCli([command, "--print"], home, { RIPPLE_PORT: "18745" });
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout.toString().trim()).toBe("http://127.0.0.1:18745/workbench");
+    expect(existsSync(home)).toBe(false);
+  }
 });
 
 test("owner initialization creates a private file without printing credentials", () => {

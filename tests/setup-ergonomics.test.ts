@@ -9,10 +9,10 @@ import { formatSessionContext } from "../src/cli/session-start.ts";
 import { serviceStatus, servicePath } from "../src/install/service.ts";
 import { dirname } from "node:path";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-setup-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-setup-")), "test.db"));
 runMigrations();
 
-const REPO = mkdtempSync(join(tmpdir(), "np-setup-repo-"));
+const REPO = mkdtempSync(join(tmpdir(), "ripple-setup-repo-"));
 
 test("one agent per worktree: SessionStart auto-register then `register` tool enrich → one row", async () => {
   const wt = REPO + "/wt-dedup";

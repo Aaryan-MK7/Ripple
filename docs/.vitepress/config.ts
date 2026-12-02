@@ -1,57 +1,47 @@
 import { defineConfig } from "vitepress";
 
-// Project Pages base, used only when the repository opts in to docs deployment.
 export default defineConfig({
   title: "Ripple",
-  description:
-    "A local change-impact workbench for services, contracts, and coding agents.",
+  description: "Evidence before action. A local workbench for change impact and clear handoffs.",
   base: "/Ripple/",
   cleanUrls: true,
   lastUpdated: true,
-  head: [
-    ["link", { rel: "icon", href: "/Ripple/ripple.svg", type: "image/svg+xml" }],
-  ],
+  head: [["link", { rel: "icon", href: "/Ripple/ripple.svg", type: "image/svg+xml" }]],
   themeConfig: {
     logo: "/ripple.svg",
     nav: [
-      { text: "Guide", link: "/guide/getting-started" },
+      { text: "Workflows", link: "/workflows/first-impact" },
+      { text: "Architecture", link: "/architecture/evidence-model" },
       { text: "Reference", link: "/reference/cli" },
-      { text: "Roadmap", link: "/roadmap" },
-      { text: "Impact architecture", link: "/ripple_spec" },
+      { text: "Direction", link: "/product-direction" },
     ],
     sidebar: {
-      "/guide/": [
-        {
-          text: "Guide",
-          items: [
-            { text: "Getting Started", link: "/guide/getting-started" },
-            { text: "Concepts", link: "/guide/concepts" },
-            { text: "CLI Agents", link: "/guide/agents" },
-            { text: "Memory", link: "/guide/memory" },
-            { text: "Terminal UI", link: "/guide/tui" },
-            { text: "Claude Code Integration", link: "/guide/claude-code" },
-            { text: "Autonomous Workers", link: "/guide/autonomous-workers" },
-            { text: "Security", link: "/guide/security" },
-          ],
-        },
-      ],
-      "/reference/": [
-        {
-          text: "Reference",
-          items: [
-            { text: "CLI", link: "/reference/cli" },
-            { text: "MCP Tools", link: "/reference/mcp-tools" },
-            { text: "Architecture", link: "/reference/architecture" },
-          ],
-        },
-      ],
+      "/workflows/": [{ text: "Use Ripple", items: [
+        { text: "Your first ripple", link: "/workflows/first-impact" },
+        { text: "Connect an agent", link: "/workflows/connect-agents" },
+        { text: "Claude session hooks", link: "/workflows/claude-hooks" },
+        { text: "Worker sessions", link: "/workflows/worker-sessions" },
+        { text: "Session memory", link: "/workflows/session-memory" },
+        { text: "Terminal watch", link: "/workflows/terminal-watch" },
+        { text: "Local lab", link: "/workflows/local-lab" },
+      ] }],
+      "/architecture/": [{ text: "Understand Ripple", items: [
+        { text: "Evidence model", link: "/architecture/evidence-model" },
+        { text: "Change-impact traversal", link: "/architecture/change-impact" },
+        { text: "Runtime map", link: "/architecture/runtime-map" },
+        { text: "Local trust", link: "/architecture/local-trust" },
+      ] }],
+      "/reference/": [{ text: "Local interfaces", items: [
+        { text: "CLI commands", link: "/reference/cli" },
+        { text: "MCP tools", link: "/reference/mcp-tools" },
+      ] }],
     },
     socialLinks: [{ icon: "github", link: "https://github.com/Aaryan-MK7/Ripple" }],
     search: { provider: "local" },
     editLink: {
       pattern: "https://github.com/Aaryan-MK7/Ripple/edit/main/docs/:path",
-      text: "Edit this page on GitHub",
+      text: "Improve this Ripple page",
     },
-    footer: { message: "Development snapshot · FSL-1.1-MIT", copyright: "© 2026 Sumanyu Muku" },
+    footer: { message: "Ripple · Development snapshot · FSL-1.1-MIT" },
   },
 });

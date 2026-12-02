@@ -10,7 +10,7 @@ import { isAgentLive, sweepPresence } from "../src/core/presence.ts";
 import { discoverAgents, noteConnection } from "../src/core/registry.ts";
 import { newId, nowIso, isoMsAgo } from "../src/core/util.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-presence-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-presence-")), "test.db"));
 runMigrations();
 
 // A PID that is overwhelmingly unlikely to exist → isProcessAlive() returns false.

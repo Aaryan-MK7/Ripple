@@ -5,52 +5,60 @@
 
 **See what a change sets in motion.**
 
-A local change-impact workbench for services, contracts, and coding agents.
+A local workbench for understanding change before asking anyone to act on it.
 
 [![CI](https://github.com/Aaryan-MK7/Ripple/actions/workflows/ci.yml/badge.svg)](https://github.com/Aaryan-MK7/Ripple/actions/workflows/ci.yml)
 [![License: FSL-1.1-MIT](https://img.shields.io/badge/license-FSL--1.1--MIT-blue.svg)](LICENSE)
 
-[Get started](docs/guide/getting-started.md) · [Architecture](docs/ripple_spec.md) · [Roadmap](docs/roadmap.md)
+[First impact](docs/workflows/first-impact.md) · [Evidence model](docs/architecture/evidence-model.md) · [Product direction](docs/product-direction.md)
 </div>
 
-## Start with the consequence, not the activity feed
+## One change. A visible reach.
 
-Choose a service before changing its contract. Ripple traces its direct consumers,
-transitive dependants, and integration-test owners, then shows which live agents
-are working in the affected repositories. Every result includes its selection reason.
-Inspecting impact is read-only: it does not broadcast warnings, claim work, or wake agents.
+A billing response changes. Checkout consumes it. Storefront depends on checkout.
+An acceptance suite owns the integration checks. Ripple connects those declared
+relationships, explains each match, and shows the live agents in the affected
+repositories—before a preview becomes a message, warning, or handoff.
 
-- **Impact explorer:** an explicit service-level preview, not an opaque risk score.
-- **Attention queue:** open conflicts, blocked work, and review decisions alongside the live system state.
-- **Live workbench:** a responsive dashboard with agent presence, tasks, contract inventory, timeline, chat, and operator actions.
-- **Coordination underneath:** passive Git sensing, file/package conflict detection, four contract-diff formats, routed updates, decisions, and shared memory.
-- **Local by default:** Bun, TypeScript, Svelte, and SQLite WAL. No cloud account or LLM is required for impact analysis.
+**Looking is read-only. Acting is deliberate.** Opening Impact lab does not create
+tasks, emit events, notify teammates, or launch workers.
 
-Ripple is an **unreleased development snapshot**, not an npm release. The package
-is marked private and the build workflow does not publish or deprecate packages.
+## Inside the workbench
 
-## Run from source
+- **Workspace pulse** — a grounded snapshot of services, live agents, open work,
+  and items needing attention. Empty workspaces show setup guidance, not demo data.
+- **Impact lab** — direct consumers, transitive consumers, integration-test owners,
+  registered contracts, and the reason each service was reached.
+- **Attention** — conflict evidence, blocked work, review requests, and draft decisions.
+- **Agents & work** — current presence, worktree branches, capabilities, and task ownership.
+- **Signal log** — recent workspace events, with their actual severity and summary.
+- **Conversations** — threaded messages and operator announcements, with failed-write
+  recovery that keeps unsent drafts intact.
 
-Install Bun ≥ 1.2 and Git, then:
+The browser, terminal, REST API, and MCP tools use the same local runtime.
+
+## Run Ripple
+
+This is a private, unreleased development snapshot. Install Bun ≥ 1.2 and Git:
 
 ```sh
 git clone https://github.com/Aaryan-MK7/Ripple.git
 cd Ripple
 bun install --frozen-lockfile
-bun run build:dashboard
+bun run build:workbench
 bun run daemon
 ```
 
-Open **http://127.0.0.1:7735/dashboard**. State is stored in `~/.ripple/`.
-`RIPPLE_HOME` and `RIPPLE_PORT` override those defaults. Ripple does not read or
-migrate another product's state or reuse its MCP configuration automatically.
+Open **http://127.0.0.1:7735/workbench**. The default database is
+`~/.ripple/ripple.db`; `RIPPLE_HOME` and `RIPPLE_PORT` select isolated state and port.
+No cloud account or model is required for the workbench or keyword memory.
 
-For the short `ripple` command, run `bun link` from the checkout. Alternatively,
-use `bun run src/index.ts <command>` without installing a global command.
+Run `bun link` for the short `ripple` command, or use `bun run src/index.ts <command>`.
+`ripple workbench` opens the UI; `ripple workbench --print` only prints its URL.
 
-## Map your services
+## Give Ripple a map
 
-Create a graph that describes your actual system (the names below are illustrative):
+Create a `services.yaml` that describes your actual dependencies:
 
 ```yaml
 services:
@@ -71,72 +79,72 @@ services:
 ```
 
 ```sh
-bun run src/index.ts service scan ./services.yaml
+ripple service scan ./services.yaml
+ripple workbench
 ```
 
-Choose **Impact lab** in the dashboard and select `billing`. Agent ownership
-appears when registered repositories match the graph's remote URLs. No matching
-live agent is shown as unowned, not inferred or invented.
+Choose **Impact lab → billing**. Registered repository remotes connect live agents
+to the affected services. No matching agent means an ownership gap—not a guessed owner.
+The same evidence is available from `GET /api/v1/impact?service=billing`.
 
-The same read-only preview is available at
-`GET /api/v1/impact?service=billing`. It explains service dependencies, not arbitrary
-code imports or database lineage. A missing graph or unknown service produces a
-clear error rather than a fabricated result.
+Start with [your first impact](docs/workflows/first-impact.md), then
+[connect an agent](docs/workflows/connect-agents.md) or
+[follow a local lab](docs/workflows/local-lab.md).
 
-## Connect coding agents
+## A repository arranged around the product
 
-After `bun link`, inspect integrations with `ripple install <agent> --print` and
-`ripple doctor`. Claude Code, Codex, and opencode adapters are included; their
-behavior depends on the installed CLI version. See the [agent guide](docs/guide/agents.md).
-Installing hooks or enabling autonomous workers is a separate, explicit action;
-inspect the generated commands and provider permission settings first.
+```text
+workbench/                   Svelte views, client, and embedded build
+src/impact/                  Service graph, contract evidence, impact traversal
+src/core/                    Sessions, tasks, signals, conversations, decisions
+src/http/  src/mcp/  src/cli/  Local interfaces to the runtime
+src/storage/                 SQLite schema and embedded migrations
+extensions/semantic-memory/  Optional Node-based semantic recall
+labs/scenarios/              Executable experiments; not product performance claims
+docs/workflows/              Ways to use and verify Ripple
+docs/architecture/           Evidence, runtime, and local trust boundaries
+docs/reference/              CLI and MCP contracts
+```
 
-## Development checks
+## Verify a change
 
 ```sh
 bun run typecheck
-bun run check:dashboard
+bun run check:workbench
 bun test
 bun run src/index.ts eval
-bun run build:dashboard
+bun run build:workbench
+bunx playwright install chromium
+bun run test:workbench
 bun install --cwd docs --frozen-lockfile
 bun run docs:build
+bun run test:docs
 bun run build
 ```
 
-Use temporary `RIPPLE_HOME` for tests/evaluation. `NO_COLOR=1` makes terminal-output
-assertions deterministic in interactive shells. Test fixtures create temporary Git
-repositories; machines that enforce commit identity should pass their configured
-human Git author/committer environment into the test run.
+Use temporary `RIPPLE_HOME` for tests and evaluation, `NO_COLOR=1` for stable
+terminal assertions, and your configured human Git identity for fixture commits.
+Browser checks use temporary SQLite state and an available loopback port. Set
+`RIPPLE_BROWSER_CHANNEL=chrome` to use installed Chrome. No worker or external model
+is started by that suite.
 
-Documentation tools are isolated in `docs/package.json` and `docs/bun.lock`.
-They use the security-maintained Vite 6 line without downgrading the dashboard's
-Vite 8 toolchain. Flat overrides pin reviewed security fixes for Bun 1.2 compatibility.
-The deprecated migration loader resolves to its maintained `tsx` replacement.
-`bun run build` also applies an ad-hoc signature to the generated macOS binary;
-this enables local execution but is not Apple notarization or a distribution signature.
+Documentation tools have their own lockfile. Security overrides are explicit; the
+migration loader uses maintained `tsx`. On macOS the binary build applies an ad-hoc
+signature for local execution, not Apple notarization.
 
-For browser regressions, install Node.js 20+ and Chromium with
-`bunx playwright install chromium`, then run `bun run test:dashboard`. The check
-starts a fixture server on an available loopback port with temporary SQLite state;
-it does not enroll repositories or start workers. It covers responsive layouts,
-keyboard access, axe accessibility checks, impact evidence, operator actions, chat,
-and failure recovery. Set `RIPPLE_BROWSER_CHANNEL=chrome` to use an installed Chrome
-instead. Screenshots and JSON results are saved outside the repository by default.
+## Clear boundaries
 
-## Boundaries
+Ripple follows declared service relationships, not arbitrary source imports or
+database lineage. Counts are not risk scores or merge approvals. Graph scans are
+currently additive. The HTTP runtime is single-user and loopback-only, not an
+authenticated remote service. Optional semantic recall needs its own dependencies
+and embedder; keyword recall remains the default and fallback.
 
-- The graph is explicitly declared; AST-based inference, automatic database lineage,
-  and distributed team coordination are not implemented.
-- HTTP is loopback-only and same-origin. This is not an authenticated remote server.
-- Scanning an updated graph currently upserts entries; removing an entry from YAML
-  does not delete its previously persisted service or contract record.
-- Semantic memory is optional and needs a compatible Node sidecar and embedder.
-  Its fallback is local keyword recall. No external-provider credentials are needed
-  for the default runtime or impact explorer.
+See [local trust](docs/architecture/local-trust.md) before installing hooks,
+enrolling workers, or enabling an external embedder. Package publication,
+remote collaboration, and automatic deployment approval are not part of this snapshot.
 
 ## License
 
-[FSL-1.1-MIT](LICENSE) © 2026 Sumanyu Muku. The inherited license and copyright
-notices remain applicable to this derivative. The license restricts competing
-commercial use and provides a future MIT grant; see its exact terms before redistribution.
+[FSL-1.1-MIT](LICENSE) © 2026 Sumanyu Muku. The license restricts competing
+commercial use and provides a future MIT grant; read its terms before redistribution.

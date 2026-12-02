@@ -4,7 +4,7 @@ import { resolveMemoryMode, resolveEmbedder } from "./config-store.ts";
 
 /**
  * Ripple runs as a single user-level daemon spanning all projects
- * (cross-repo routing is impossible with per-repo daemons — see plan Part C.5).
+ * so sessions in different repositories can share signals.
  * All durable state lives under ~/.ripple/.
  */
 export const RIPPLE_HOME =

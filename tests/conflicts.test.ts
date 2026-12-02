@@ -11,7 +11,7 @@ import { detectConflictsForRepo } from "../src/conflicts/detect.ts";
 import { dismissConflict, listConflicts } from "../src/core/conflicts.ts";
 import { nowIso } from "../src/core/util.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-cfl-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-cfl-")), "test.db"));
 runMigrations();
 
 function setState(agentId: string, repoId: string, files: string[]) {
@@ -23,7 +23,7 @@ function setState(agentId: string, repoId: string, files: string[]) {
 }
 
 async function pair(repoSlug: string) {
-  const REPO = join(mkdtempSync(join(tmpdir(), "np-cfl-repo-")), repoSlug);
+  const REPO = join(mkdtempSync(join(tmpdir(), "ripple-cfl-repo-")), repoSlug);
   const a = await registerAgent({ name: "a-" + repoSlug, repoPath: REPO, worktreePath: REPO + "/wt-a" });
   const b = await registerAgent({ name: "b-" + repoSlug, repoPath: REPO, worktreePath: REPO + "/wt-b" });
   return { a, b, repoId: a.repoId! };

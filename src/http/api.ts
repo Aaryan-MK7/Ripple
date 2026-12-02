@@ -13,8 +13,8 @@ import type { MemoryKind } from "../core/memory.ts";
 import { memoryCheckpointStatus } from "../core/checkpoint.ts";
 import { workerPoolStatus, reconcileWorkers } from "../daemon/worker-pool.ts";
 import { listConflicts, resolveConflict, dismissConflict } from "../core/conflicts.ts";
-import { scanServiceGraph, listServices, listContracts, invalidateGraphCache } from "../services/contracts.ts";
-import { ImpactPreviewError, previewImpact } from "../services/impact.ts";
+import { scanServiceGraph, listServices, listContracts, invalidateGraphCache } from "../impact/contracts.ts";
+import { ImpactPreviewError, previewImpact } from "../impact/impact.ts";
 import { buildJoinPacket } from "../core/join.ts";
 import { recentEvents } from "../core/events.ts";
 import { isOwnerToken } from "../security/owner.ts";
@@ -390,7 +390,7 @@ export function buildApi(): Hono {
     }
   });
 
-  // --- dashboard snapshot + human actions (spec §21) ---
+  // --- dashboard snapshot + human actions ---
   api.get("/dashboard", (c) =>
     c.json({
       agents: discoverAgents({ includeOffline: true }),

@@ -10,7 +10,7 @@ import { newId, nowIso, isoMsAgo } from "../src/core/util.ts";
 import { eq } from "drizzle-orm";
 
 // Point the singleton at an isolated temp DB before anything opens the default.
-const dir = mkdtempSync(join(tmpdir(), "np-storage-"));
+const dir = mkdtempSync(join(tmpdir(), "ripple-storage-"));
 const db = getDb(join(dir, "test.db"));
 runMigrations();
 

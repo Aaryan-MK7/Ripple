@@ -105,7 +105,7 @@ ${argXml}
   writeFileSync(
     path,
     `[Unit]
-Description=Ripple coordination daemon
+Description=Ripple local workspace runtime
 After=network.target
 
 [Service]

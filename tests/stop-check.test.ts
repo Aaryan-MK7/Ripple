@@ -8,7 +8,7 @@ import { registerAgent } from "../src/core/registry.ts";
 import { sendMessage, peekMessages } from "../src/core/inbox.ts";
 import { formatStopReason } from "../src/cli/stop-check.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-stop-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-stop-")), "test.db"));
 runMigrations();
 
 test("formatStopReason renders sender, body, and the reply instruction", () => {

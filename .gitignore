@@ -5,11 +5,10 @@ docs/.vitepress/cache/
 .DS_Store
 *.log
 
-# dashboard/dist/index.html is committed (single-file build embedded by the daemon)
+# workbench/dist/index.html is committed (single-file build embedded by the daemon)
 # so the static `with { type: "text" }` import always resolves.
 
 # Local application state (when run from within this repo during dev)
-.nerveplane/
 .ripple/
 
 # Local agent/worktree tooling — not part of the project
@@ -19,3 +18,8 @@ docs/.vitepress/cache/
 
 # Local session handoff requested for development resets
 /SESSION_MEMORY.md
+
+# Generated scenario output is local evidence, not a product claim.
+/labs/scenarios/results.md
+/labs/scenarios/SWEEP-RESULTS.md
+/labs/scenarios/HARD-RETRIEVAL.md

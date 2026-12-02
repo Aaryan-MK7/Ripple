@@ -96,19 +96,25 @@ test("capabilities matrix: hooks only for claude", () => {
 
 // --- opencode install writes the expected config into a project dir (hermetic) ---
 test("opencode install registers the MCP server + writes AGENTS.md", () => {
-  const dir = mkdtempSync(join(tmpdir(), "np-oc-"));
+  const dir = mkdtempSync(join(tmpdir(), "ripple-oc-"));
   const res = getProvider("opencode").install(dir, {});
   const cfg = JSON.parse(readFileSync(join(dir, "opencode.json"), "utf8"));
   expect(cfg.mcp.ripple).toBeDefined();
   expect(cfg.mcp.ripple.command[0]).toMatch(/ripple|bun/);
-  expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toContain("## Ripple coordination");
+  expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toContain("## Ripple workbench");
   expect(res.mcpRegistered).toBe(true);
+  getProvider("opencode").install(dir, {});
+  const instructions = readFileSync(join(dir, "AGENTS.md"), "utf8");
+  expect(instructions.match(/## Ripple workbench/g)?.length).toBe(1);
+  expect(instructions).toContain("owner_verified: true");
+  expect(instructions).toContain("Impact lab");
+  expect(instructions).toContain("kind='episode'");
 });
 
 // --- codex install writes the TOML MCP block + AGENTS.md (hermetic via $CODEX_HOME) ---
 test("codex install registers the MCP server in config.toml + writes AGENTS.md", () => {
-  const dir = mkdtempSync(join(tmpdir(), "np-cx-"));
-  const codexHome = mkdtempSync(join(tmpdir(), "np-cxhome-"));
+  const dir = mkdtempSync(join(tmpdir(), "ripple-cx-"));
+  const codexHome = mkdtempSync(join(tmpdir(), "ripple-cxhome-"));
   const prev = process.env.CODEX_HOME;
   process.env.CODEX_HOME = codexHome;
   try {
@@ -117,11 +123,15 @@ test("codex install registers the MCP server in config.toml + writes AGENTS.md",
     expect(toml).toContain("[mcp_servers.ripple]");
     // command may be `ripple` (on PATH) or a full path to the bun runtime (CI/dev)
     expect(toml).toMatch(/command = ".*(ripple|bun).*"/);
-    expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toContain("## Ripple coordination");
+    expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toContain("## Ripple workbench");
     expect(res.mcpRegistered).toBe(true);
     // idempotent: a second install detects the existing block (no dup)
     const again = getProvider("codex").install(dir, {});
     expect(again.files.some((f) => f.endsWith(join("config.toml")))).toBe(false);
+    const instructions = readFileSync(join(dir, "AGENTS.md"), "utf8");
+    expect(instructions.match(/## Ripple workbench/g)?.length).toBe(1);
+    expect(instructions).toContain("owner_verified: true");
+    expect(instructions).toContain("Impact lab");
   } finally {
     if (prev === undefined) delete process.env.CODEX_HOME;
     else process.env.CODEX_HOME = prev;

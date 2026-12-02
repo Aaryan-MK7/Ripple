@@ -4,12 +4,12 @@
 # anything. Self-contained and self-cleaning (isolated daemon + temp repo).
 set -eu
 
-NP="${RIPPLE:-bun run $(cd "$(dirname "$0")/.." && pwd)/src/index.ts}"
+RIPPLE_CMD="${RIPPLE:-bun run $(cd "$(dirname "$0")/.." && pwd)/src/index.ts}"
 export RIPPLE_HOME="$(mktemp -d)"
 export RIPPLE_PORT="${RIPPLE_PORT:-7831}"
 API="http://127.0.0.1:${RIPPLE_PORT}/api/v1"
 W="$(mktemp -d)"
-cleanup() { $NP stop >/dev/null 2>&1 || true; rm -rf "$W" "$RIPPLE_HOME"; }
+cleanup() { $RIPPLE_CMD stop >/dev/null 2>&1 || true; rm -rf "$W" "$RIPPLE_HOME"; }
 trap cleanup EXIT
 
 echo "▶ setting up a repo with two worktrees…"
@@ -20,7 +20,7 @@ git -C "$W/demo" worktree add -q -b feat-a "$W/wt-a" >/dev/null 2>&1
 git -C "$W/demo" worktree add -q -b feat-b "$W/wt-b" >/dev/null 2>&1
 
 echo "▶ starting daemon (port $RIPPLE_PORT, isolated home)…"
-$NP daemon >"$RIPPLE_HOME/daemon.log" 2>&1 &
+$RIPPLE_CMD daemon >"$RIPPLE_HOME/daemon.log" 2>&1 &
 sleep 2
 
 post() { curl -s -X POST "$API/$1" -H 'content-type: application/json' -d "$2"; }

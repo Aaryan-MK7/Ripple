@@ -12,7 +12,7 @@ import { formatSessionContext } from "../src/cli/session-start.ts";
 import { buildWorkerPrompt } from "../src/cli/worker.ts";
 
 // Real temp DB + migrations — the codebase's integration harness (see coordination.test.ts).
-getDb(join(mkdtempSync(join(tmpdir(), "np-mem-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-mem-")), "test.db"));
 runMigrations();
 
 // ---------------- Unit (pure) ----------------
@@ -62,8 +62,8 @@ test("FTS ranks the keyword hit above a non-match, scoped", async () => {
 });
 
 test("multi-agent scope isolation: repo-scoped memory recalls for same-repo agents only", async () => {
-  const REPO_AB = mkdtempSync(join(tmpdir(), "np-repoab-"));
-  const REPO_C = mkdtempSync(join(tmpdir(), "np-repoc-"));
+  const REPO_AB = mkdtempSync(join(tmpdir(), "ripple-repoab-"));
+  const REPO_C = mkdtempSync(join(tmpdir(), "ripple-repoc-"));
   const a = await registerAgent({ name: "a", repoPath: REPO_AB, worktreePath: REPO_AB + "/wt-a" });
   const b = await registerAgent({ name: "b", repoPath: REPO_AB, worktreePath: REPO_AB + "/wt-b" });
   const c = await registerAgent({ name: "c", repoPath: REPO_C, worktreePath: REPO_C + "/wt-c" });
@@ -90,7 +90,7 @@ test("memory MCP tool round-trips through coreCtx (real daemon tool path)", asyn
 });
 
 test("cross-CLI continuity: an episode written by one agent resumes another (any CLI)", async () => {
-  const REPO = mkdtempSync(join(tmpdir(), "np-cont-"));
+  const REPO = mkdtempSync(join(tmpdir(), "ripple-cont-"));
   const claude = await registerAgent({ name: "claude", repoPath: REPO, worktreePath: REPO + "/wt" });
   await remember({
     authorAgentId: claude.id,

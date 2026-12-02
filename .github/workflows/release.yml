@@ -17,7 +17,7 @@ jobs:
           bun-version: "1.2.18"
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
-      - run: bun run check:dashboard
+      - run: bun run check:workbench
       - run: bun test
-      - run: bun run build:dashboard
+      - run: bun run build:workbench
       - run: bun run build

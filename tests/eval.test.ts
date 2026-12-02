@@ -6,10 +6,10 @@ import { getDb } from "../src/storage/db.ts";
 import { runMigrations } from "../src/storage/migrate.ts";
 import { runEval } from "../src/eval/harness.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-evaltest-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-evaltest-")), "test.db"));
 runMigrations();
 
-test("M2 gate: conflict-detection eval meets precision/recall thresholds", async () => {
+test("Ripple detection gate meets precision/recall thresholds", async () => {
   const report = await runEval();
 
   // Per-scenario diagnostics surface on failure.

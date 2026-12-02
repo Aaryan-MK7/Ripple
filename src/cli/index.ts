@@ -16,15 +16,15 @@ import { ensureOwnerToken, ownerToken } from "../security/owner.ts";
 import { runEvalCli } from "../eval/run.ts";
 import { installClaudeCode } from "../install/claude-code.ts";
 import { installService, serviceStatus } from "../install/service.ts";
-import { DEFAULT_PORT } from "../config.ts";
+import { DEFAULT_PORT, HOST } from "../config.ts";
 import pkg from "../../package.json" with { type: "json" };
 
-const HELP = `ripple v${pkg.version} — coordination plane for autonomous coding agents
+const HELP = `ripple v${pkg.version} — see what a change sets in motion
 
 Usage: ripple <command> [options]
 
 Daemon:
-  daemon                 Run the coordination daemon in the foreground
+  daemon                 Run Ripple's local workspace runtime
   status                 Show daemon status and health
   stop                   Stop the running daemon
 
@@ -43,17 +43,17 @@ Setup:
 
 Project:
   agents                 List active agents
-  events                 Show recent coordination events
+  events                 Read recent workspace signals
   conflicts              List open conflict warnings (resolve/dismiss <id>)
   service scan [path]    Load a services.yaml into the service graph
   service install        Install a login service unit (launchd/systemd) for the daemon
   service uninstall      Remove the daemon service unit
   services               List services and contracts
-  dashboard              Open the live web dashboard in your browser
+  workbench [--print]    Open Ripple's workspace, or print its local URL
   memory                 Shared memory: setup (pick keyword/semantic/hybrid backend),
                          recall "<query>", list (flags: --repo <id>, --task <id>, --limit <n>)
   watch                  Live full-screen terminal monitor — agents, conflicts,
-                         events, chat (same data as the dashboard). alias: monitor; --once
+                         signals, chat (same runtime as the workbench). alias: monitor; --once
   worker                 Run this worktree's agent as an always-on autonomous
                          process — wakes a headless turn to reply to teammate messages.
                          Prompts for the CLI agent on a TTY; override with --agent.
@@ -434,13 +434,17 @@ export async function runCli(argv: string[]): Promise<number> {
       return 0;
     }
 
+    case "workbench":
     case "dashboard": {
-      await ensureDaemon();
-      const url = `${baseUrl()}/dashboard`;
-      const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
-      const { spawn } = await import("node:child_process");
-      spawn(opener, [url], { detached: true, stdio: "ignore" }).unref();
-      process.stdout.write(`ripple: dashboard at ${url}\n`);
+      const printOnly = rest.includes("--print");
+      if (!printOnly) await ensureDaemon();
+      const url = `${baseUrl() ?? `http://${HOST}:${DEFAULT_PORT}`}/workbench`;
+      if (!printOnly) {
+        const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
+        const { spawn } = await import("node:child_process");
+        spawn(opener, [url], { detached: true, stdio: "ignore" }).unref();
+      }
+      process.stdout.write(printOnly ? `${url}\n` : `ripple: workbench at ${url}\n`);
       return 0;
     }
 

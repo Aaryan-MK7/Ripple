@@ -5,8 +5,8 @@ import { resolveMemoryMode } from "../config-store.ts";
 import { bold, cyan, dim, gray, screen, severityColor, statusColor, truncate } from "../tui/ansi.ts";
 
 /**
- * `ripple watch` — a full-screen, live terminal monitor of the coordination
- * plane: active agents, open conflicts, the event timeline, and the chat feed.
+ * `ripple watch` — Ripple's terminal view of active agents, open conflicts,
+ * workspace signals, and conversations.
  * It subscribes to the daemon's SSE `/events` stream (the same one the web
  * dashboard uses) as a wake signal, then throttled-refreshes the agent/conflict
  * snapshots over REST (so panes never drift). Hand-rolled ANSI — no native deps,

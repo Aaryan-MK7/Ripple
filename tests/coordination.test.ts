@@ -11,11 +11,11 @@ import { claimTask, handoffTask } from "../src/core/tasks.ts";
 import { recordDecision, queryDecisions } from "../src/core/decisions.ts";
 import { buildJoinPacket } from "../src/core/join.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-coord-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-coord-")), "test.db"));
 runMigrations();
 
 // Two agents sharing one (non-git) repo path → same repoId.
-const REPO = mkdtempSync(join(tmpdir(), "np-repo-"));
+const REPO = mkdtempSync(join(tmpdir(), "ripple-repo-"));
 
 async function setup() {
   const a = await registerAgent({ name: "backend", capabilities: ["backend", "openapi"], repoPath: REPO, worktreePath: REPO + "/wt-a", branch: "feat/a", baseBranch: "main" });

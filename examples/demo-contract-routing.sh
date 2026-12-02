@@ -1,15 +1,15 @@
 #!/bin/sh
-# Demo: contract-aware cross-repo routing (spec §29). billing-service changes its
+# Ripple contract-routing rehearsal: a provider change reaches declared consumers.
 # OpenAPI contract; agents in checkout (direct), frontend (indirect) and e2e
 # (test owner) get warned — unrelated repos do not. Self-contained/self-cleaning.
 set -eu
 
-NP="${RIPPLE:-bun run $(cd "$(dirname "$0")/.." && pwd)/src/index.ts}"
+RIPPLE_CMD="${RIPPLE:-bun run $(cd "$(dirname "$0")/.." && pwd)/src/index.ts}"
 export RIPPLE_HOME="$(mktemp -d)"
 export RIPPLE_PORT="${RIPPLE_PORT:-7832}"
 API="http://127.0.0.1:${RIPPLE_PORT}/api/v1"
 W="$(mktemp -d)"
-cleanup() { $NP stop >/dev/null 2>&1 || true; rm -rf "$W" "$RIPPLE_HOME"; }
+cleanup() { $RIPPLE_CMD stop >/dev/null 2>&1 || true; rm -rf "$W" "$RIPPLE_HOME"; }
 trap cleanup EXIT
 
 mkrepo() { # $1=dir $2=remote
@@ -50,7 +50,7 @@ services:
 YAML
 
 echo "▶ starting daemon + registering one agent per repo…"
-$NP daemon >"$RIPPLE_HOME/daemon.log" 2>&1 &
+$RIPPLE_CMD daemon >"$RIPPLE_HOME/daemon.log" 2>&1 &
 sleep 2
 post() { curl -s -X POST "$API/$1" -H 'content-type: application/json' -d "$2"; }
 aid() { bun -e "console.log((await Bun.stdin.json()).agent_id)"; }

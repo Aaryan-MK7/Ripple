@@ -19,7 +19,7 @@ export interface RecordDecisionInput {
 
 /**
  * Append a durable decision to the ledger — durable project truth stored
- * separately from message history (spec §20). Superseding marks the prior
+ * separately from message history. Superseding marks the prior
  * decision and emits a `decision_recorded` event for fanout.
  */
 export function recordDecision(input: RecordDecisionInput): Decision {
@@ -85,7 +85,7 @@ export function queryDecisions(q: DecisionQuery = {}): Decision[] {
   return rows.slice(0, q.limit ?? 50);
 }
 
-/** Human action (spec §21.3): approve a draft → active, or reject/supersede. */
+/** Human action: approve a draft → active, or reject/supersede. */
 export function setDecisionStatus(id: string, status: Decision["status"]): Decision | undefined {
   const db = getDb();
   const res = db

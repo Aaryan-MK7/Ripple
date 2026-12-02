@@ -1,4 +1,4 @@
-/** Shared primitives: ids and ISO timestamps (stored as TEXT, spec §12). */
+/** Shared primitives: ids and ISO timestamps (stored as TEXT). */
 
 export function newId(prefix: string): string {
   return `${prefix}_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;

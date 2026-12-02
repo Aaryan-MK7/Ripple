@@ -87,7 +87,7 @@ export const opencode: AgentProvider = {
 
     const agentsMd = join(opts.global ? homedir() : projectDir, "AGENTS.md");
     const md = readTextIfExists(agentsMd);
-    if (!md.includes("## Ripple coordination")) {
+    if (!md.includes("## Ripple workbench")) {
       if (!opts.print) appendFileSync(agentsMd, (md && !md.endsWith("\n") ? "\n" : "") + "\n" + AGENTS_INSTRUCTIONS);
       files.push(agentsMd);
     }

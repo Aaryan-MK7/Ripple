@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "ripple/**"]
+  workflow_dispatch:
   pull_request:
     branches: [main]
 
@@ -28,6 +29,9 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
+      - name: Check dashboard types and accessibility markup
+        run: bun run check:dashboard
+
       - name: Test
         run: bun test
 
@@ -36,3 +40,15 @@ jobs:
 
       - name: Build dashboard
         run: bun run build:dashboard
+
+      - name: Install browser for dashboard checks
+        run: bunx playwright install --with-deps chromium
+
+      - name: Verify dashboard workflows and accessibility
+        run: bun run test:dashboard
+
+      - name: Install isolated documentation tools
+        run: bun install --cwd docs --frozen-lockfile
+
+      - name: Build documentation
+        run: bun run docs:build

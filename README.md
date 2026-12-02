@@ -74,7 +74,7 @@ services:
 bun run src/index.ts service scan ./services.yaml
 ```
 
-Choose **Impact explorer** in the dashboard and select `billing`. Agent ownership
+Choose **Impact lab** in the dashboard and select `billing`. Agent ownership
 appears when registered repositories match the graph's remote URLs. No matching
 live agent is shown as unowned, not inferred or invented.
 
@@ -95,9 +95,11 @@ inspect the generated commands and provider permission settings first.
 
 ```sh
 bun run typecheck
+bun run check:dashboard
 bun test
 bun run src/index.ts eval
 bun run build:dashboard
+bun install --cwd docs --frozen-lockfile
 bun run docs:build
 bun run build
 ```
@@ -106,6 +108,21 @@ Use temporary `RIPPLE_HOME` for tests/evaluation. `NO_COLOR=1` makes terminal-ou
 assertions deterministic in interactive shells. Test fixtures create temporary Git
 repositories; machines that enforce commit identity should pass their configured
 human Git author/committer environment into the test run.
+
+Documentation tools are isolated in `docs/package.json` and `docs/bun.lock`.
+They use the security-maintained Vite 6 line without downgrading the dashboard's
+Vite 8 toolchain. Flat overrides pin reviewed security fixes for Bun 1.2 compatibility.
+The deprecated migration loader resolves to its maintained `tsx` replacement.
+`bun run build` also applies an ad-hoc signature to the generated macOS binary;
+this enables local execution but is not Apple notarization or a distribution signature.
+
+For browser regressions, install Node.js 20+ and Chromium with
+`bunx playwright install chromium`, then run `bun run test:dashboard`. The check
+starts a fixture server on an available loopback port with temporary SQLite state;
+it does not enroll repositories or start workers. It covers responsive layouts,
+keyboard access, axe accessibility checks, impact evidence, operator actions, chat,
+and failure recovery. Set `RIPPLE_BROWSER_CHANNEL=chrome` to use an installed Chrome
+instead. Screenshots and JSON results are saved outside the repository by default.
 
 ## Boundaries
 

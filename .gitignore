@@ -16,3 +16,6 @@ docs/.vitepress/cache/
 .claude/
 .dmux/
 .dmux-hooks/
+
+# Local session handoff requested for development resets
+/SESSION_MEMORY.md

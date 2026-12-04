@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../storage/db.ts";
 import { agents, tasks, type Severity, type EventType } from "../storage/schema.ts";
 import { activeAgentsInRepo, discoverAgents } from "../core/registry.ts";
-import { consumerAgentsFor } from "../services/contracts.ts";
+import { consumerAgentsFor } from "../impact/contracts.ts";
 
 export interface RoutableEvent {
   id: string;
@@ -40,9 +40,9 @@ const CONTRACT_EVENTS: ReadonlySet<EventType> = new Set([
 ]);
 
 /**
- * MVP routing (spec §17.3, scoped for M1): explicit recipients, task owner,
- * same-repo fanout, and capability match for review/handoff. Dedup of
- * recipients here; severity calibration + suppression land in M2.
+ * Route a published signal to explicit recipients, task owners, same-repository
+ * sessions, capability matches, or declared contract consumers. Deduplicate
+ * recipients and exclude the producer; impact previews do not call this path.
  */
 export function routeEvent(event: RoutableEvent, hints: RoutingHints = {}): Recipient[] {
   const db = getDb();
@@ -80,7 +80,7 @@ export function routeEvent(event: RoutableEvent, hints: RoutingHints = {}): Reci
     }
   }
 
-  // Rule 5: contract change → active agents in consumer repos, across repos (M3 wedge).
+  // Rule 5: contract change → active agents in declared consumer repositories.
   if (CONTRACT_EVENTS.has(event.type) && hints.providerService) {
     for (const { agent, consumer } of consumerAgentsFor(hints.providerService, event.producerAgentId ?? undefined)) {
       add(agent.id, `consumes ${hints.providerService} (${consumer.kind}: ${consumer.reason})`, "high");

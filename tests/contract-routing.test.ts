@@ -8,10 +8,10 @@ import { repos } from "../src/storage/schema.ts";
 import { registerAgent } from "../src/core/registry.ts";
 import { emitEvent } from "../src/core/events.ts";
 import { syncAgent } from "../src/core/inbox.ts";
-import { scanServiceGraph, getServiceGraph, consumerAgentsFor, invalidateGraphCache } from "../src/services/contracts.ts";
+import { scanServiceGraph, getServiceGraph, consumerAgentsFor, invalidateGraphCache } from "../src/impact/contracts.ts";
 import { newId } from "../src/core/util.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-ctr-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-ctr-")), "test.db"));
 runMigrations();
 
 const SERVICES_YAML = `services:
@@ -39,13 +39,13 @@ const SERVICES_YAML = `services:
 
 function insertRepo(remote: string): string {
   const id = newId("repo");
-  const path = mkdtempSync(join(tmpdir(), "np-ctr-repo-"));
+  const path = mkdtempSync(join(tmpdir(), "ripple-ctr-repo-"));
   getDb().insert(repos).values({ id, name: remote, path, remoteUrl: remote, defaultBranch: "main", metadata: null }).run();
   return path;
 }
 
 test("service graph resolves direct, indirect, and test-owner consumers", () => {
-  const yamlPath = join(mkdtempSync(join(tmpdir(), "np-ctr-yaml-")), "services.yaml");
+  const yamlPath = join(mkdtempSync(join(tmpdir(), "ripple-ctr-yaml-")), "services.yaml");
   writeFileSync(yamlPath, SERVICES_YAML);
   invalidateGraphCache();
   const counts = scanServiceGraph(yamlPath);

@@ -1,0 +1,24 @@
+{
+  "name": "ripple-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev . --host 127.0.0.1",
+    "build": "vitepress build .",
+    "preview": "vitepress preview . --host 127.0.0.1"
+  },
+  "devDependencies": {
+    "vite": "6.4.6",
+    "vitepress": "1.6.4",
+    "vue": "3.5.46"
+  },
+  "overrides": {
+    "vite": "6.4.6",
+    "@vue/server-renderer": "3.5.46",
+    "axios": "1.20.0",
+    "follow-redirects": "1.16.2",
+    "nanoid": "3.3.18",
+    "postcss": "8.5.32",
+    "source-map-js": "1.2.2"
+  }
+}

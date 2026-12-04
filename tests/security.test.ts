@@ -8,17 +8,17 @@ import { recordDecision } from "../src/core/decisions.ts";
 import { scanSecrets, hasHigh } from "../src/security/scan.ts";
 import { isOwnerToken } from "../src/security/owner.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-sec-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-sec-")), "test.db"));
 runMigrations();
 
 // --- owner token ---
-const prev = process.env.NERVEPLANE_OWNER_TOKEN;
+const prev = process.env.RIPPLE_OWNER_TOKEN;
 beforeEach(() => {
-  process.env.NERVEPLANE_OWNER_TOKEN = "s3cret-owner-token";
+  process.env.RIPPLE_OWNER_TOKEN = "s3cret-owner-token";
 });
 afterEach(() => {
-  if (prev === undefined) delete process.env.NERVEPLANE_OWNER_TOKEN;
-  else process.env.NERVEPLANE_OWNER_TOKEN = prev;
+  if (prev === undefined) delete process.env.RIPPLE_OWNER_TOKEN;
+  else process.env.RIPPLE_OWNER_TOKEN = prev;
 });
 
 test("isOwnerToken matches the configured secret (constant-time), rejects others", () => {

@@ -44,7 +44,7 @@ export function startPresenceSweeper(): () => void {
     try {
       sweepPresence();
     } catch (err) {
-      console.error("nerveplane: presence sweep failed:", err);
+      console.error("ripple: presence sweep failed:", err);
     }
   }, PRESENCE_SWEEP_INTERVAL_MS);
   // don't keep the event loop alive solely for the sweeper

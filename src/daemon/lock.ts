@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { LOCK_PATH, NERVEPLANE_HOME, type DaemonLock } from "../config.ts";
+import { LOCK_PATH, RIPPLE_HOME, type DaemonLock } from "../config.ts";
 
 /** True if a process with this pid is currently alive. */
 export function isProcessAlive(pid: number): boolean {
@@ -40,5 +40,5 @@ export function clearLock(): void {
 }
 
 export function ensureHome(): void {
-  mkdirSync(NERVEPLANE_HOME, { recursive: true });
+  mkdirSync(RIPPLE_HOME, { recursive: true });
 }

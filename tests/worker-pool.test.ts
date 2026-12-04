@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Isolate config + DB to temp dirs BEFORE the modules resolve them. config-store
-// resolves NERVEPLANE_HOME at call time, so setting it here is enough.
-const HOME = mkdtempSync(join(tmpdir(), "np-workers-home-"));
-process.env.NERVEPLANE_HOME = HOME;
+// resolves RIPPLE_HOME at call time, so setting it here is enough.
+const HOME = mkdtempSync(join(tmpdir(), "ripple-workers-home-"));
+process.env.RIPPLE_HOME = HOME;
 
 import { getDb } from "../src/storage/db.ts";
 import { runMigrations } from "../src/storage/migrate.ts";
@@ -23,7 +23,7 @@ import {
 } from "../src/config-store.ts";
 import { workerPoolStatus } from "../src/daemon/worker-pool.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-workers-db-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-workers-db-")), "test.db"));
 runMigrations();
 
 // Start each test from a clean config.
@@ -75,23 +75,23 @@ test("registerAgent auto-enrolls a repo ONLY when the pool hook is wired", async
 
   // No hook (CLI/test default) → no enroll, no config writes.
   setAutoEnrollHook(null);
-  await registerAgent({ name: "solo", repoPath: "/tmp/np-repo-x", worktreePath: "/tmp/np-repo-x" });
-  expect(readEnrolledWorkers().some((e) => e.repoPath === "/tmp/np-repo-x")).toBe(false);
+  await registerAgent({ name: "solo", repoPath: "/tmp/ripple-repo-x", worktreePath: "/tmp/ripple-repo-x" });
+  expect(readEnrolledWorkers().some((e) => e.repoPath === "/tmp/ripple-repo-x")).toBe(false);
 
   // Hook wired (daemon) → interactive registration enrolls + reconciles.
   setAutoEnrollHook((p) => reconciled.push(p));
-  await registerAgent({ name: "claude-sess", repoPath: "/tmp/np-repo-y", worktreePath: "/tmp/np-repo-y" });
-  expect(readEnrolledWorkers().some((e) => e.repoPath === "/tmp/np-repo-y")).toBe(true);
-  expect(reconciled).toContain("/tmp/np-repo-y");
+  await registerAgent({ name: "claude-sess", repoPath: "/tmp/ripple-repo-y", worktreePath: "/tmp/ripple-repo-y" });
+  expect(readEnrolledWorkers().some((e) => e.repoPath === "/tmp/ripple-repo-y")).toBe(true);
+  expect(reconciled).toContain("/tmp/ripple-repo-y");
 
   // A worker's OWN registration (role='worker') must NOT enroll.
-  await registerAgent({ name: "wkr", repoPath: "/tmp/np-repo-z", worktreePath: "/tmp/np-repo-z", role: "worker" });
-  expect(readEnrolledWorkers().some((e) => e.repoPath === "/tmp/np-repo-z")).toBe(false);
+  await registerAgent({ name: "wkr", repoPath: "/tmp/ripple-repo-z", worktreePath: "/tmp/ripple-repo-z", role: "worker" });
+  expect(readEnrolledWorkers().some((e) => e.repoPath === "/tmp/ripple-repo-z")).toBe(false);
 
   // autoEnroll off → no enroll even with the hook wired.
   setAutoEnroll(false);
-  await registerAgent({ name: "claude2", repoPath: "/tmp/np-repo-off", worktreePath: "/tmp/np-repo-off" });
-  expect(readEnrolledWorkers().some((e) => e.repoPath === "/tmp/np-repo-off")).toBe(false);
+  await registerAgent({ name: "claude2", repoPath: "/tmp/ripple-repo-off", worktreePath: "/tmp/ripple-repo-off" });
+  expect(readEnrolledWorkers().some((e) => e.repoPath === "/tmp/ripple-repo-off")).toBe(false);
 
   setAutoEnrollHook(null); // reset for other tests
 });

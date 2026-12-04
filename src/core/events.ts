@@ -122,7 +122,7 @@ class EventBus {
       try {
         l(event, recipientIds);
       } catch (err) {
-        console.error("nerveplane: event bus listener failed:", err);
+        console.error("ripple: event bus listener failed:", err);
       }
     }
   }
@@ -136,7 +136,7 @@ class EventBus {
       try {
         l(msg);
       } catch (err) {
-        console.error("nerveplane: message bus listener failed:", err);
+        console.error("ripple: message bus listener failed:", err);
       }
     }
   }

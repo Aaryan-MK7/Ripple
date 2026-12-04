@@ -1,11 +1,12 @@
 {
-  "name": "nerveplane",
-  "version": "0.17.0",
-  "description": "Local-first, MCP-compatible coordination plane for autonomous coding agents",
-  "homepage": "https://sumanyumuku98.github.io/Nerveplane/",
+  "name": "@aaryan-mk7/ripple",
+  "version": "0.1.0-dev.0",
+  "private": true,
+  "description": "A local change-impact workbench for services, contracts, and coding agents",
+  "homepage": "https://github.com/Aaryan-MK7/Ripple#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sumanyumuku98/Nerveplane.git"
+    "url": "https://github.com/Aaryan-MK7/Ripple.git"
   },
   "license": "FSL-1.1-MIT",
   "type": "module",
@@ -24,61 +25,71 @@
   ],
   "author": "Sumanyu Muku",
   "bugs": {
-    "url": "https://github.com/sumanyumuku98/Nerveplane/issues"
+    "url": "https://github.com/Aaryan-MK7/Ripple/issues"
   },
   "bin": {
-    "nerveplane": "./src/index.ts"
+    "ripple": "./src/index.ts"
   },
   "files": [
     "src",
-    "sidecar",
+    "extensions",
     "drizzle",
-    "dashboard/dist",
+    "workbench/dist",
     "README.md",
     "LICENSE"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "start": "bun run src/index.ts",
     "daemon": "bun run src/index.ts daemon",
     "dev": "bun --watch run src/index.ts daemon",
     "test": "bun test",
+    "test:workbench": "bun run build:workbench && node scripts/verify-workbench.mjs",
     "typecheck": "tsc --noEmit",
+    "check:workbench": "svelte-check --workspace ./workbench --tsconfig ./tsconfig.json --fail-on-warnings",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun run src/storage/migrate.ts",
-    "build:dashboard": "cd dashboard && vite build",
-    "dev:dashboard": "cd dashboard && vite",
-    "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs",
-    "prepublishOnly": "bun run build:dashboard"
+    "build:workbench": "cd workbench && vite build",
+    "dev:workbench": "cd workbench && vite",
+    "docs:dev": "bun run --cwd docs dev",
+    "docs:build": "bun run --cwd docs build",
+    "test:docs": "bun run docs:build && node scripts/verify-docs.mjs",
+    "docs:preview": "bun run --cwd docs preview",
+    "build": "bun run scripts/build.ts"
   },
   "dependencies": {
     "@clack/prompts": "1.7.0",
     "@graphql-inspector/core": "7.1.3",
-    "@modelcontextprotocol/sdk": "^1.12.0",
-    "drizzle-orm": "^0.44.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "drizzle-orm": "0.45.4",
     "graphql": "16.14.1",
-    "hono": "4.12.23",
-    "simple-git": "^3.27.0",
+    "hono": "4.13.20",
+    "simple-git": "4.1.0",
     "yaml": "2.9.0",
-    "zod": "^3.24.0"
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "7.1.2",
-    "@types/bun": "^1.2.0",
-    "drizzle-kit": "^0.31.0",
-    "svelte": "5.56.1",
-    "typescript": "^5.7.0",
-    "vite": "8.0.16",
-    "vite-plugin-singlefile": "2.3.3",
-    "vitepress": "1.6.4",
-    "vue": "3.5.35"
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@types/bun": "1.3.14",
+    "axe-core": "4.14.1",
+    "drizzle-kit": "0.31.11",
+    "playwright": "1.65.1",
+    "svelte": "5.59.1",
+    "svelte-check": "4.7.8",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vite-plugin-singlefile": "2.3.3"
   },
-  "optionalDependencies": {
-    "mem0ai": "3.1.0"
+  "overrides": {
+    "@esbuild-kit/esm-loader": "npm:tsx@4.23.15",
+    "@hono/node-server": "2.1.6",
+    "body-parser": "2.4.0",
+    "cross-spawn": "7.1.0",
+    "fast-uri": "3.1.9",
+    "ip-address": "10.7.4",
+    "proxy-addr": "2.0.8",
+    "qs": "6.16.1",
+    "nanoid": "3.3.18",
+    "source-map-js": "1.2.2"
   },
   "engines": {
     "bun": ">=1.2.0"

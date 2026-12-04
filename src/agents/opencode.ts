@@ -1,15 +1,15 @@
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { mkdirSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
-import { nerveplaneMcpCommand, readJsonIfExists, readTextIfExists, AGENTS_INSTRUCTIONS } from "./shared.ts";
+import { rippleMcpCommand, readJsonIfExists, readTextIfExists, AGENTS_INSTRUCTIONS } from "./shared.ts";
 import type { AgentProvider, HeadlessOptions, InstallResult, ProviderInstallOptions } from "./types.ts";
 
 /**
  * opencode (sst/opencode) adapter. MCP config is JSON — `opencode.json`'s `mcp`
  * key (local stdio server); headless via `opencode run … --format json`.
  * NOTE: opencode's exact run flags / output shape / tool-approval are
- * version-dependent — validate with `nerveplane doctor --agent opencode --run`.
- * Nerveplane wires MCP + AGENTS.md only (opencode has no lifecycle hooks).
+ * version-dependent — validate with `ripple doctor --agent opencode --run`.
+ * Ripple wires MCP + AGENTS.md only (opencode has no lifecycle hooks).
  */
 const CONFIG = (global?: boolean) =>
   global ? join(homedir(), ".config", "opencode", "opencode.json") : join(process.cwd(), "opencode.json");
@@ -68,13 +68,13 @@ export const opencode: AgentProvider = {
   install(projectDir, opts: ProviderInstallOptions): InstallResult {
     const files: string[] = [];
     const notes: string[] = [];
-    const cmd = nerveplaneMcpCommand();
+    const cmd = rippleMcpCommand();
 
     const cfgPath = opts.global ? join(homedir(), ".config", "opencode", "opencode.json") : join(projectDir, "opencode.json");
     const cfg = readJsonIfExists(cfgPath);
     const mcp = (cfg.mcp as Record<string, unknown>) ?? {};
-    if (!("nerveplane" in mcp)) {
-      mcp.nerveplane = { type: "local", command: [cmd.command, ...cmd.args], enabled: true };
+    if (!("ripple" in mcp)) {
+      mcp.ripple = { type: "local", command: [cmd.command, ...cmd.args], enabled: true };
       cfg.mcp = mcp;
       if (!opts.print) {
         mkdirSync(join(cfgPath, ".."), { recursive: true });
@@ -82,24 +82,24 @@ export const opencode: AgentProvider = {
       }
       files.push(cfgPath);
     } else {
-      notes.push(`nerveplane MCP server already present in ${cfgPath}`);
+      notes.push(`ripple MCP server already present in ${cfgPath}`);
     }
 
     const agentsMd = join(opts.global ? homedir() : projectDir, "AGENTS.md");
     const md = readTextIfExists(agentsMd);
-    if (!md.includes("## Nerveplane coordination")) {
+    if (!md.includes("## Ripple workbench")) {
       if (!opts.print) appendFileSync(agentsMd, (md && !md.endsWith("\n") ? "\n" : "") + "\n" + AGENTS_INSTRUCTIONS);
       files.push(agentsMd);
     }
 
     notes.push("opencode reads MCP from opencode.json and instructions from AGENTS.md.");
-    notes.push("Verify with: nerveplane doctor --agent opencode --run");
+    notes.push("Verify with: ripple doctor --agent opencode --run");
     return { files, notes, mcpRegistered: true };
   },
 
   mcpConfigStatus(o) {
     const cfgPath = CONFIG(o?.global);
     const mcp = (readJsonIfExists(cfgPath).mcp as Record<string, unknown>) ?? {};
-    return { path: cfgPath, registered: "nerveplane" in mcp };
+    return { path: cfgPath, registered: "ripple" in mcp };
   },
 };

@@ -2,14 +2,14 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../storage/db.ts";
 import { repos } from "../storage/schema.ts";
 import { getRepoInfo } from "../repo/git.ts";
-import { normalizeRemote } from "../services/graph.ts";
+import { normalizeRemote } from "../impact/graph.ts";
 import { newId } from "./util.ts";
 
 export type Repo = typeof repos.$inferSelect;
 
 /**
  * Registers (or returns) a repo by its filesystem root. Idempotent on `path`,
- * so re-running `nerveplane init` in the same repo resumes the same row.
+ * so re-running `ripple init` in the same repo resumes the same row.
  */
 export async function upsertRepoByPath(path: string): Promise<Repo> {
   const db = getDb();

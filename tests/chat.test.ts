@@ -9,10 +9,10 @@ import { sendChat, replyChat, threadMessages, listThreads, waitForChat, threadKe
 import { sendMessage, peekMessages } from "../src/core/inbox.ts";
 import { formatHookContext } from "../src/cli/hook.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-chat-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-chat-")), "test.db"));
 runMigrations();
 
-const REPO = mkdtempSync(join(tmpdir(), "np-chat-repo-"));
+const REPO = mkdtempSync(join(tmpdir(), "ripple-chat-repo-"));
 async function pair(suffix: string) {
   const a = await registerAgent({ name: "a" + suffix, repoPath: REPO, worktreePath: REPO + "/wt-a-" + suffix });
   const b = await registerAgent({ name: "b" + suffix, repoPath: REPO, worktreePath: REPO + "/wt-b-" + suffix });

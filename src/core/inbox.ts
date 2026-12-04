@@ -1,7 +1,6 @@
-import { and, desc, eq, ne, isNull, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, inArray, sql } from "drizzle-orm";
 import { getDb } from "../storage/db.ts";
 import {
-  agents,
   deliveries,
   events,
   messages,
@@ -11,6 +10,7 @@ import {
 } from "../storage/schema.ts";
 import { newId, nowIso } from "./util.ts";
 import { bus } from "./events.ts";
+import { discoverAgents } from "./registry.ts";
 
 export const SEVERITY_RANK: Record<Severity, number> = {
   info: 0,
@@ -31,12 +31,17 @@ export interface SendMessageInput {
   relatedEventId?: string;
 }
 
+/** Deterministic 1:1 thread id, shared by direct publishing and chat. */
+export function threadKey(a: string, b: string): string {
+  return "thr_" + [a, b].sort().join("__");
+}
+
 export function sendMessage(input: SendMessageInput): { id: string } {
   const db = getDb();
   const id = newId("msg");
   const row = {
     id,
-    threadId: input.threadId ?? null,
+    threadId: input.threadId ?? (input.senderAgentId && input.recipientAgentId ? threadKey(input.senderAgentId, input.recipientAgentId) : null),
     senderAgentId: input.senderAgentId ?? null,
     recipientAgentId: input.recipientAgentId ?? null,
     recipientGroup: input.recipientGroup ?? null,
@@ -48,19 +53,15 @@ export function sendMessage(input: SendMessageInput): { id: string } {
     createdAt: nowIso(),
   };
   db.insert(messages).values(row).run();
-  // Wake live subscribers (SSE dashboard + the chat long-poll). This makes both
+  // Wake live subscribers (SSE workbench + the chat long-poll). This makes both
   // `publish kind='message'` and the `chat` tool deliver in real time.
   bus.emitMessage(row);
   return { id };
 }
 
-/** Human action (spec §21.3): broadcast an announcement to all active agents. */
+/** Human action: broadcast an announcement to all active agents. */
 export function broadcast(input: { from?: string | null; subject?: string; body: string; priority?: Severity }): number {
-  const active = getDb()
-    .select()
-    .from(agents)
-    .where(ne(agents.status, "offline"))
-    .all();
+  const active = discoverAgents();
   let sent = 0;
   for (const a of active) {
     if (a.id === input.from) continue;

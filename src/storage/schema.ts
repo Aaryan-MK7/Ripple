@@ -1,7 +1,7 @@
 import { sqliteTable, text, integer, blob, primaryKey, index } from "drizzle-orm/sqlite-core";
 
 /**
- * Schema mirrors docs/nerveplane_spec.md §12, scoped to the MVP, with two
+ * Ripple workspace schema, with two
  * additions called out in the plan (Part C): `sync_markers` (per-agent read
  * cursors so `sync` returns only new routed items) and `suppressions`
  * (dedup / noise control — precision is the binding constraint, Part C.4).
@@ -228,7 +228,7 @@ export const memories = sqliteTable(
     tags: text("tags_json", { mode: "json" }).$type<string[]>(),
     pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
     supersedes: text("supersedes"),
-    // populated only when a semantic backend (NERVEPLANE_MEMORY=hybrid) is on
+    // populated only when a semantic backend (RIPPLE_MEMORY=hybrid) is on
     embedding: blob("embedding"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),

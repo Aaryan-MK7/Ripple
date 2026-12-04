@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "../storage/db.ts";
 import { messages, type Severity } from "../storage/schema.ts";
-import { sendMessage, toInboxMessage, type InboxMessage } from "./inbox.ts";
+import { sendMessage, threadKey, toInboxMessage, type InboxMessage } from "./inbox.ts";
 import { bus, type ChatMessage } from "./events.ts";
 import { heartbeat } from "./registry.ts";
 import { newId, nowIso } from "./util.ts";
@@ -17,9 +17,48 @@ const DEFAULT_WAIT_MS = 25_000;
 // Must stay under the daemon client's request abort (HEARTBEAT_TTL_MS = 60s).
 const MAX_WAIT_MS = 50_000;
 
-/** Deterministic 1:1 thread id so every DM between a pair lands in one thread. */
-export function threadKey(a: string, b: string): string {
-  return "thr_" + [a, b].sort().join("__");
+export { threadKey };
+
+/** Resolve the same fallback IDs exposed by thread summaries without rewriting old rows. */
+function threadFilter(threadId: string) {
+  // Match both concatenations in SQL, then use the existing JS key function so
+  // opaque IDs (including Unicode or delimiters) retain their exact identity.
+  const legacyPairs = getDb().selectDistinct({
+    senderAgentId: messages.senderAgentId,
+    recipientAgentId: messages.recipientAgentId,
+  }).from(messages).where(and(
+    isNull(messages.threadId),
+    or(
+      sql`'thr_' || ${messages.senderAgentId} || '__' || ${messages.recipientAgentId} = ${threadId}`,
+      sql`'thr_' || ${messages.recipientAgentId} || '__' || ${messages.senderAgentId} = ${threadId}`,
+    ),
+  )).all();
+  const legacyMatches = [
+    and(eq(messages.id, threadId), or(
+      isNull(messages.senderAgentId), eq(messages.senderAgentId, ""),
+      isNull(messages.recipientAgentId), eq(messages.recipientAgentId, ""),
+    )),
+  ];
+  for (const pair of legacyPairs) {
+    if (pair.senderAgentId && pair.recipientAgentId && threadKey(pair.senderAgentId, pair.recipientAgentId) === threadId) {
+      legacyMatches.push(and(
+        eq(messages.senderAgentId, pair.senderAgentId),
+        eq(messages.recipientAgentId, pair.recipientAgentId),
+      ));
+    }
+  }
+  return or(eq(messages.threadId, threadId), and(isNull(messages.threadId), or(...legacyMatches)));
+}
+
+function messageThreadId(message: ChatMessage): string {
+  return message.threadId ?? (message.senderAgentId && message.recipientAgentId ? threadKey(message.senderAgentId, message.recipientAgentId) : message.id);
+}
+
+export class ChatReplyError extends Error {
+  constructor(message: string, readonly status: 400 | 404) {
+    super(message);
+    this.name = "ChatReplyError";
+  }
 }
 
 export interface SendChatInput {
@@ -56,37 +95,47 @@ export function replyChat(input: {
   subject?: string;
   priority?: Severity;
 }): { ids: string[]; threadId: string; recipients: string[] } {
-  const rows = threadMessages(input.threadId);
+  if (typeof input.agentId !== "string" || !input.agentId.trim()) {
+    throw new ChatReplyError("agent_id is required to reply to a conversation", 400);
+  }
+  if (typeof input.threadId !== "string" || !input.threadId.trim()) {
+    throw new ChatReplyError("thread_id is required to reply to a conversation", 400);
+  }
+  // Participant discovery is independent of the bounded visible history.
+  const rows = getDb().select({
+    senderAgentId: messages.senderAgentId,
+    recipientAgentId: messages.recipientAgentId,
+  }).from(messages).where(threadFilter(input.threadId)).orderBy(messages.createdAt, sql`rowid`).all();
+  if (!rows.length) throw new ChatReplyError(`Unknown chat thread "${input.threadId}"`, 404);
   const others = new Set<string>();
   for (const m of rows) {
     if (m.senderAgentId && m.senderAgentId !== input.agentId) others.add(m.senderAgentId);
     if (m.recipientAgentId && m.recipientAgentId !== input.agentId) others.add(m.recipientAgentId);
   }
   const recipients = [...others];
+  if (!recipients.length) {
+    throw new ChatReplyError("This conversation has no other addressable participants to reply to", 400);
+  }
   const ids: string[] = [];
-  if (recipients.length === 0) {
-    // No known peer yet — still record the message in the thread.
-    ids.push(sendMessage({ senderAgentId: input.agentId, threadId: input.threadId, subject: input.subject, body: input.body, priority: input.priority }).id);
-  } else {
-    for (const r of recipients) {
-      ids.push(
-        sendMessage({ senderAgentId: input.agentId, recipientAgentId: r, threadId: input.threadId, subject: input.subject, body: input.body, priority: input.priority }).id,
-      );
-    }
+  for (const r of recipients) {
+    ids.push(
+      sendMessage({ senderAgentId: input.agentId, recipientAgentId: r, threadId: input.threadId, subject: input.subject, body: input.body, priority: input.priority }).id,
+    );
   }
   return { ids, threadId: input.threadId, recipients };
 }
 
-/** Ordered conversation history for a thread (independent of read state). */
+/** Latest bounded conversation history, returned chronologically and independent of read state. */
 export function threadMessages(threadId: string, opts: { limit?: number } = {}): ChatMessage[] {
   return getDb()
     .select()
     .from(messages)
-    .where(eq(messages.threadId, threadId))
+    .where(threadFilter(threadId))
     // rowid (monotonic with insertion) breaks same-millisecond createdAt ties.
-    .orderBy(messages.createdAt, sql`rowid`)
+    .orderBy(desc(messages.createdAt), desc(sql`rowid`))
     .limit(opts.limit ?? 200)
-    .all();
+    .all()
+    .reverse();
 }
 
 export interface ThreadSummary {
@@ -100,7 +149,7 @@ export interface ThreadSummary {
 function summarize(rowsNewestFirst: ChatMessage[], agentId?: string): ThreadSummary[] {
   const byThread = new Map<string, ChatMessage[]>();
   for (const m of rowsNewestFirst) {
-    const t = m.threadId ?? (m.senderAgentId && m.recipientAgentId ? threadKey(m.senderAgentId, m.recipientAgentId) : m.id);
+    const t = messageThreadId(m);
     const list = byThread.get(t);
     if (list) list.push(m);
     else byThread.set(t, [m]);
@@ -139,7 +188,7 @@ export function allThreads(): ThreadSummary[] {
 function takeUnread(agentId: string, threadId?: string): InboxMessage[] {
   const db = getDb();
   const where = threadId
-    ? and(eq(messages.recipientAgentId, agentId), isNull(messages.readAt), eq(messages.threadId, threadId))
+    ? and(eq(messages.recipientAgentId, agentId), isNull(messages.readAt), threadFilter(threadId))
     : and(eq(messages.recipientAgentId, agentId), isNull(messages.readAt));
   const rows = db.select().from(messages).where(where).orderBy(messages.createdAt, sql`rowid`).all();
   if (rows.length) {
@@ -184,7 +233,7 @@ export function waitForChat(agentId: string, opts: { threadId?: string; timeoutM
     };
     const unsub = bus.onMessage((m) => {
       if (m.recipientAgentId !== agentId) return;
-      if (opts.threadId && m.threadId !== opts.threadId) return;
+      if (opts.threadId && messageThreadId(m) !== opts.threadId) return;
       const msgs = takeUnread(agentId, opts.threadId);
       if (msgs.length) finish(msgs, false);
     });

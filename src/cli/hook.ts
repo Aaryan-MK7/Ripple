@@ -11,12 +11,12 @@ export function formatHookContext(updates: UpdateItem[], messages: InboxMessage[
         (u.requiredAction ? `\n  → required: ${u.requiredAction}` : "") +
         (u.reason ? `\n  (why: ${u.reason})` : ""),
     );
-    parts.push(`⚠️ Nerveplane: ${updates.length} high-priority coordination warning(s) before you edit:\n${lines.join("\n")}`);
+    parts.push(`⚠️ Ripple: ${updates.length} high-priority coordination warning(s) before you edit:\n${lines.join("\n")}`);
   }
   if (messages.length) {
     const lines = messages.map((m) => `- 💬 ${m.from ?? "another agent"}${m.subject ? ` — ${m.subject}` : ""}: ${m.body}`);
     parts.push(
-      `💬 Nerveplane: ${messages.length} new direct message(s):\n${lines.join("\n")}\nReply with the \`chat\` tool (action='reply').`,
+      `💬 Ripple: ${messages.length} new direct message(s):\n${lines.join("\n")}\nReply with the \`chat\` tool (action='reply').`,
     );
   }
   parts.push("Call the `sync` tool for full details.");

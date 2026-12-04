@@ -4,16 +4,17 @@ import { registerAgent, heartbeat, setStatus, discoverAgents, getAgent, agentByW
 import { upsertRepoByPath, listRepos } from "../core/repos.ts";
 import { emitEvent } from "../core/events.ts";
 import { sendMessage, syncAgent, peek, peekMessages, broadcast, markMessagesRead } from "../core/inbox.ts";
-import { sendChat, replyChat, threadMessages, listThreads, allThreads, waitForChat } from "../core/chat.ts";
+import { ChatReplyError, sendChat, replyChat, threadMessages, listThreads, allThreads, waitForChat } from "../core/chat.ts";
 import { waitForWork } from "../core/worker.ts";
 import { claimTask, updateTask, handoffTask, requestReview, openTasks } from "../core/tasks.ts";
-import { recordDecision, queryDecisions, recentDecisions, setDecisionStatus } from "../core/decisions.ts";
+import { recordDecision, queryDecisions, setDecisionStatus } from "../core/decisions.ts";
 import { remember, recall, listMemories, forget } from "../core/memory.ts";
 import type { MemoryKind } from "../core/memory.ts";
 import { memoryCheckpointStatus } from "../core/checkpoint.ts";
 import { workerPoolStatus, reconcileWorkers } from "../daemon/worker-pool.ts";
 import { listConflicts, resolveConflict, dismissConflict } from "../core/conflicts.ts";
-import { scanServiceGraph, listServices, listContracts, invalidateGraphCache } from "../services/contracts.ts";
+import { scanServiceGraph, listServices, listContracts, invalidateGraphCache } from "../impact/contracts.ts";
+import { ImpactPreviewError, previewImpact } from "../impact/impact.ts";
 import { buildJoinPacket } from "../core/join.ts";
 import { recentEvents } from "../core/events.ts";
 import { isOwnerToken } from "../security/owner.ts";
@@ -37,7 +38,7 @@ export function buildApi(): Hono {
     if (SCAN_MODE === "block" && hasHigh(findings)) {
       return c.json({ error: "blocked by sensitive-content scan", findings }, 400);
     }
-    console.warn("nerveplane: sensitive content flagged:", findings.map((f) => f.kind).join(", "));
+    console.warn("ripple: sensitive content flagged:", findings.map((f) => f.kind).join(", "));
     return null;
   };
 
@@ -141,7 +142,7 @@ export function buildApi(): Hono {
     return c.json(memoryCheckpointStatus(c.req.param("id"), { ack: body.ack ?? true }));
   });
 
-  // Long-poll for actionable work (used by `nerveplane worker`): blocks until an
+  // Long-poll for actionable work (used by `ripple worker`): blocks until an
   // unread DM or a high-severity routed update arrives, else times out. Read-only
   // (the spawned agent turn acks via sync); info events never wake it (cost guard).
   api.post("/agents/:id/next", async (c) => {
@@ -170,7 +171,7 @@ export function buildApi(): Hono {
     const b = await c.req.json();
     const producer = b.producer_agent_id ?? b.producerAgentId;
     if (b.connection_pid && producer) noteConnection(producer, b.connection_pid);
-    const blocked = scanGuard(c, [b.summary, b.body].filter(Boolean).join("\n"));
+    const blocked = scanGuard(c, [b.summary, b.subject, b.body].filter(Boolean).join("\n"));
     if (blocked) return blocked;
     if (b.kind === "message") {
       const res = sendMessage({
@@ -210,7 +211,7 @@ export function buildApi(): Hono {
     const b = await c.req.json();
     const sender = b.agent_id ?? b.agentId ?? b.sender_agent_id ?? b.senderAgentId;
     if (b.connection_pid && sender) noteConnection(sender, b.connection_pid);
-    const blocked = scanGuard(c, b.body);
+    const blocked = scanGuard(c, [b.subject, b.body].filter(Boolean).join("\n"));
     if (blocked) return blocked;
     return c.json(
       sendChat({
@@ -228,17 +229,22 @@ export function buildApi(): Hono {
   api.post("/chat/reply", async (c) => {
     const b = await c.req.json();
     if (b.connection_pid && (b.agent_id ?? b.agentId)) noteConnection(b.agent_id ?? b.agentId, b.connection_pid);
-    const blocked = scanGuard(c, b.body);
+    const blocked = scanGuard(c, [b.subject, b.body].filter(Boolean).join("\n"));
     if (blocked) return blocked;
-    return c.json(
-      replyChat({
-        agentId: b.agent_id ?? b.agentId,
-        threadId: b.thread_id ?? b.threadId,
-        subject: b.subject,
-        body: b.body,
-        priority: b.priority as Severity | undefined,
-      }),
-    );
+    try {
+      return c.json(
+        replyChat({
+          agentId: b.agent_id ?? b.agentId,
+          threadId: b.thread_id ?? b.threadId,
+          subject: b.subject,
+          body: b.body,
+          priority: b.priority as Severity | undefined,
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ChatReplyError) return c.json({ error: error.message }, error.status);
+      throw error;
+    }
   });
 
   api.get("/chat/threads", (c) => {
@@ -287,7 +293,7 @@ export function buildApi(): Hono {
     }
     // Owner-verified iff the request carries the owner secret (body or header) —
     // CLI `authorize` does; agents calling the MCP tool never have it.
-    const ownerVerified = isOwnerToken(b.owner_token ?? c.req.header("x-nerveplane-owner-token"));
+    const ownerVerified = isOwnerToken(b.owner_token ?? c.req.header("x-ripple-owner-token"));
     return c.json({
       decision: recordDecision({
         title: b.title,
@@ -373,15 +379,25 @@ export function buildApi(): Hono {
   });
   api.get("/services", (c) => c.json({ services: listServices(), contracts: listContracts() }));
   api.get("/contracts", (c) => c.json({ contracts: listContracts() }));
+  api.get("/impact", (c) => {
+    const service = c.req.query("service");
+    if (!service?.trim()) return c.json({ error: "service query parameter is required" }, 400);
+    try {
+      return c.json(previewImpact(service));
+    } catch (err) {
+      if (err instanceof ImpactPreviewError) return c.json({ error: err.message }, 404);
+      throw err;
+    }
+  });
 
-  // --- dashboard snapshot + human actions (spec §21) ---
+  // --- dashboard snapshot + human actions ---
   api.get("/dashboard", (c) =>
     c.json({
       agents: discoverAgents({ includeOffline: true }),
       tasks: openTasks(),
       events: recentEvents(50),
       conflicts: listConflicts({ status: "open" }),
-      decisions: recentDecisions(50),
+      decisions: queryDecisions({ limit: 50 }),
       services: listServices(),
       contracts: listContracts(),
     }),
@@ -395,6 +411,8 @@ export function buildApi(): Hono {
 
   api.post("/announce", async (c) => {
     const b = await c.req.json();
+    const blocked = scanGuard(c, [b.subject, b.body].filter(Boolean).join("\n"));
+    if (blocked) return blocked;
     const sent = broadcast({ from: b.from, subject: b.subject, body: b.body, priority: b.priority });
     return c.json({ ok: true, sent });
   });

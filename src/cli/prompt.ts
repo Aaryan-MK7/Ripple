@@ -73,7 +73,7 @@ export async function pickConflict(conflicts: ConflictRow[]): Promise<string | u
   return res as string;
 }
 
-/** Memory backend picker for `nerveplane memory setup`. undefined on cancel. */
+/** Memory backend picker for `ripple memory setup`. undefined on cancel. */
 export async function pickMemoryMode(current?: string): Promise<"keyword" | "semantic" | "hybrid" | undefined> {
   const res = await select({
     message: "Memory recall engine",

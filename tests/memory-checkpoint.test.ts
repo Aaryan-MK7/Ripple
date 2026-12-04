@@ -12,14 +12,14 @@ import { formatMemoryNudge } from "../src/cli/stop-check.ts";
 import { agentWorktreeState } from "../src/storage/schema.ts";
 import { nowIso } from "../src/core/util.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-checkpoint-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-checkpoint-")), "test.db"));
 runMigrations();
 
 /** Register a fresh agent on its own worktree so tests never share cursors. */
 let n = 0;
 async function freshAgent() {
   const id = `wt-${n++}`;
-  const a = await registerAgent({ name: id, repoPath: "/tmp/np-chk", worktreePath: `/tmp/np-chk/${id}` });
+  const a = await registerAgent({ name: id, repoPath: "/tmp/ripple-chk", worktreePath: `/tmp/ripple-chk/${id}` });
   return a.id;
 }
 

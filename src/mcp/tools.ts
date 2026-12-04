@@ -28,13 +28,13 @@ function fail(message: string) {
 const wrap = (fn: () => Promise<unknown>) => fn().then(ok).catch((e) => fail(e instanceof Error ? e.message : String(e)));
 
 export function buildServer(): McpServer {
-  return new McpServer({ name: "nerveplane", version: pkg.version });
+  return new McpServer({ name: "ripple", version: pkg.version });
 }
 
 export function registerTools(server: McpServer, ctx: ToolCtx): void {
   server.tool(
     "register",
-    "Register this agent with Nerveplane and get a join packet (active agents, open tasks, recent decisions, blockers, suggested next actions). Call once at startup, before editing code.",
+    "Register this agent with Ripple and get a join packet (active agents, open tasks, recent decisions, blockers, suggested next actions). Call once at startup, before editing code.",
     {
       name: z.string().describe("short agent name, e.g. 'backend-agent'"),
       capabilities: z.array(z.string()).optional().describe("e.g. ['backend','typescript','openapi']"),
@@ -99,7 +99,7 @@ export function registerTools(server: McpServer, ctx: ToolCtx): void {
       title: z.string().optional(),
       description: z.string().optional(),
       created_by: z.string().optional(),
-      scope: z.record(z.unknown()).optional(),
+      scope: z.record(z.string(), z.unknown()).optional(),
       repo_id: z.string().optional(),
       file: z.string().optional(),
     },

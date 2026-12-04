@@ -16,7 +16,7 @@
  *
  * Pure logic: no DB, no I/O. Unit-tested; imported by the eval harness and the
  * (future) `plan` MCP tool. A real service graph can feed this via
- * `ServiceGraph.resolveConsumers()` (src/services/graph.ts); the eval harness
+ * `ServiceGraph.resolveConsumers()` (src/impact/graph.ts); the eval harness
  * feeds it each agent's `touches` (scope) + `consumes` (dependency).
  */
 

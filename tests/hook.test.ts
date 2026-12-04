@@ -9,7 +9,7 @@ import { emitEvent } from "../src/core/events.ts";
 import { peek } from "../src/core/inbox.ts";
 import { formatHookContext } from "../src/cli/hook.ts";
 
-getDb(join(mkdtempSync(join(tmpdir(), "np-hook-")), "test.db"));
+getDb(join(mkdtempSync(join(tmpdir(), "ripple-hook-")), "test.db"));
 runMigrations();
 
 test("formatHookContext renders priority, summary, required action and reason", () => {
@@ -23,7 +23,7 @@ test("formatHookContext renders priority, summary, required action and reason", 
 });
 
 test("hook data path: resolve agent by worktree → peek high → inject", async () => {
-  const wt = mkdtempSync(join(tmpdir(), "np-hook-wt-"));
+  const wt = mkdtempSync(join(tmpdir(), "ripple-hook-wt-"));
   const agent = await registerAgent({ name: "frontend", repoPath: wt, worktreePath: wt });
 
   // A high-severity warning is routed to this agent (as conflict detection would).

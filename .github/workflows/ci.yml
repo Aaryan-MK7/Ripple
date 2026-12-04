@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "ripple/**"]
+  workflow_dispatch:
   pull_request:
     branches: [main]
 
@@ -28,11 +29,29 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
+      - name: Check workbench types and accessibility markup
+        run: bun run check:workbench
+
       - name: Test
         run: bun test
 
       - name: Conflict-detection eval gate
         run: bun run src/index.ts eval
 
-      - name: Build dashboard
-        run: bun run build:dashboard
+      - name: Build workbench
+        run: bun run build:workbench
+
+      - name: Install browser for workbench checks
+        run: bunx playwright install --with-deps chromium
+
+      - name: Verify workbench workflows and accessibility
+        run: bun run test:workbench
+
+      - name: Install isolated documentation tools
+        run: bun install --cwd docs --frozen-lockfile
+
+      - name: Build documentation
+        run: bun run docs:build
+
+      - name: Verify documentation themes and accessibility
+        run: node scripts/verify-docs.mjs

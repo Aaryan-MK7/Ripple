@@ -2,19 +2,19 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
-import { NERVEPLANE_HOME } from "../config.ts";
+import { RIPPLE_HOME } from "../config.ts";
 import { resolveEmbedder, resolveEmbedderModel, resolveOllamaUrl } from "../config-store.ts";
 
 /**
  * Supervises the mem0 **Node** sidecar (the daemon runs on Bun, which can't load
- * mem0's native better-sqlite3). Lazily spawns `node sidecar/mem0-sidecar.mjs`,
- * discovers its port via ~/.nerveplane/sidecar.lock, health-checks it, and
+ * mem0's native better-sqlite3). Lazily spawns `node extensions/semantic-memory/mem0-sidecar.mjs`,
+ * discovers its port via ~/.ripple/sidecar.lock, health-checks it, and
  * proxies /add /search /delete over 127.0.0.1. If Node/embedder/mem0 is missing
  * or it won't come up, every call returns null so callers fall back to keyword —
  * recall must never break.
  */
-const SIDECAR_SCRIPT = fileURLToPath(new URL("../../sidecar/mem0-sidecar.mjs", import.meta.url));
-const LOCK = join(NERVEPLANE_HOME, "sidecar.lock");
+const SIDECAR_SCRIPT = fileURLToPath(new URL("../../extensions/semantic-memory/mem0-sidecar.mjs", import.meta.url));
+const LOCK = join(RIPPLE_HOME, "sidecar.lock");
 
 let port: number | null = null;
 let child: ChildProcess | null = null;
@@ -23,7 +23,7 @@ const warned = new Set<string>();
 const warnOnce = (msg: string) => {
   if (!warned.has(msg)) {
     warned.add(msg);
-    console.warn(`nerveplane memory: ${msg}`);
+    console.warn(`ripple memory: ${msg}`);
   }
 };
 
@@ -56,21 +56,21 @@ export async function ensureSidecar(): Promise<number | null> {
   starting = (async () => {
     const node = Bun.which("node");
     if (!node) return warnOnce("Node not found on PATH — semantic memory needs Node; using keyword."), null;
-    if (resolveEmbedder() === "none") return warnOnce("no embedder set — run `nerveplane memory setup`; using keyword."), null;
+    if (resolveEmbedder() === "none") return warnOnce("no embedder set — run `ripple memory setup`; using keyword."), null;
     if (!existsSync(SIDECAR_SCRIPT)) return warnOnce("mem0 sidecar script missing; using keyword."), null;
     try {
       // Propagate the RESOLVED embedder config (env › config.json) into the
-      // sidecar's environment — the choice made via `nerveplane memory setup`
+      // sidecar's environment — the choice made via `ripple memory setup`
       // lives in config.json, which the standalone sidecar can't read itself.
       const model = resolveEmbedderModel();
       child = spawn(node, [SIDECAR_SCRIPT], {
         env: {
           ...process.env,
-          NP_SIDECAR_PORT: "0",
-          NERVEPLANE_HOME,
-          NERVEPLANE_EMBEDDER: resolveEmbedder(),
-          NERVEPLANE_OLLAMA_URL: resolveOllamaUrl(),
-          ...(model ? { NERVEPLANE_EMBEDDER_MODEL: model } : {}),
+          RIPPLE_MEMORY_PORT: "0",
+          RIPPLE_HOME,
+          RIPPLE_EMBEDDER: resolveEmbedder(),
+          RIPPLE_OLLAMA_URL: resolveOllamaUrl(),
+          ...(model ? { RIPPLE_EMBEDDER_MODEL: model } : {}),
         },
         stdio: "ignore",
       });

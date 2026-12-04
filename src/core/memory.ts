@@ -12,7 +12,7 @@ export type { MemoryHit, MemoryKind, MemoryRecord, MemoryScope } from "../memory
  * Universal, cross-agent/cross-CLI memory. Agents `remember` and `recall`; the
  * daemon also injects recalls at SessionStart and into worker turns. The record
  * itself ALWAYS lives in our SQLite (keyword/FTS is the source of truth); when
- * NERVEPLANE_MEMORY is `semantic`/`hybrid`, writes are additionally indexed into
+ * RIPPLE_MEMORY is `semantic`/`hybrid`, writes are additionally indexed into
  * the mem0 sidecar. So switching engines never migrates or loses data, and recall
  * gracefully falls back to keyword if the sidecar is unavailable.
  */

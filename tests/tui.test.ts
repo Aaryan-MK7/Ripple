@@ -21,7 +21,7 @@ test("parseSSE ignores comment/id lines and blank blocks", () => {
 
 // --- reducer: applyFrame ---
 test("applyFrame appends typed events, chat, and ignores heartbeats", () => {
-  const s = initialState("http://127.0.0.1:7734");
+  const s = initialState("http://127.0.0.1:7735");
   applyFrame(s, { event: "heartbeat", data: "{}" });
   expect(s.events.length).toBe(0);
   applyFrame(s, { event: undefined, data: JSON.stringify({ type: "agent_joined", severity: "info", summary: "x joined", createdAt: "2026-07-28T00:00:00Z" }) });
@@ -49,13 +49,13 @@ test("ago formats compact durations", () => {
 
 // --- renderLines (pure; color off in tests → plain text) ---
 test("renderLines produces the expected plain-text layout", () => {
-  const s = initialState("http://127.0.0.1:7734");
+  const s = initialState("http://127.0.0.1:7735");
   s.version = "0.13.0";
   s.agents = [{ id: "a1", name: "alpha", status: "in_progress", branch: "feat/x", lastSeenAt: undefined }];
   s.conflicts = [{ id: "c1", type: "same_file_edit", severity: "high", summary: "both touch foo.ts" }];
   s.selected = 0;
   const out = stripAnsi(renderLines(s, Date.now()).join("\n"));
-  expect(out).toContain("nerveplane watch");
+  expect(out).toContain("ripple watch");
   expect(out).toContain("AGENTS (1)");
   expect(out).toContain("alpha");
   expect(out).toContain("OPEN CONFLICTS (1)");

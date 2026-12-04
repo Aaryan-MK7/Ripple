@@ -1,9 +1,9 @@
 import { test, expect } from "bun:test";
-import { diffOpenAPI } from "../src/services/diff/openapi.ts";
-import { diffGraphQL } from "../src/services/diff/graphql.ts";
-import { diffAsyncAPI } from "../src/services/diff/asyncapi.ts";
-import { diffProtobuf } from "../src/services/diff/protobuf.ts";
-import { breakingOnly } from "../src/services/diff/index.ts";
+import { diffOpenAPI } from "../src/impact/diff/openapi.ts";
+import { diffGraphQL } from "../src/impact/diff/graphql.ts";
+import { diffAsyncAPI } from "../src/impact/diff/asyncapi.ts";
+import { diffProtobuf } from "../src/impact/diff/protobuf.ts";
+import { breakingOnly } from "../src/impact/diff/index.ts";
 
 const oasOld = `
 openapi: 3.0.0

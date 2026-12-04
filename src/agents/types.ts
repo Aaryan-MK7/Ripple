@@ -1,7 +1,7 @@
 /**
  * Provider abstraction for CLI coding agents (Claude Code, Codex, opencode, …).
  *
- * Nerveplane's coordination substrate — the MCP tools, REST API, and daemon — is
+ * Ripple's local workspace interfaces — the MCP tools, REST API, and daemon — is
  * already vendor-neutral: any MCP-capable CLI can drive it. What differs per CLI
  * is (1) the headless invocation the worker uses to wake a turn, and (2) how you
  * register an MCP server + agent instructions for it. Each of those quirks lives
@@ -60,9 +60,9 @@ export interface AgentProvider {
   /** Extract the final text + (optional) session id from the CLI's stdout. */
   parseResult(stdout: string): { result?: string; sessionId?: string };
 
-  /** Wire this CLI up to Nerveplane (register MCP server + write instructions [+ hooks]). */
+  /** Wire this CLI up to Ripple (register MCP server + write instructions [+ hooks]). */
   install(projectDir: string, opts: ProviderInstallOptions): InstallResult;
 
-  /** Best-effort: where this CLI's MCP config lives and whether nerveplane is in it (for `doctor`). */
+  /** Best-effort: where this CLI's MCP config lives and whether ripple is in it (for `doctor`). */
   mcpConfigStatus(opts?: { global?: boolean }): { path: string; registered: boolean };
 }

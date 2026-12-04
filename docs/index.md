@@ -1,47 +1,41 @@
 ---
 layout: home
 hero:
-  name: Nerveplane
-  text: The coordination plane for autonomous coding agents
-  tagline: Local-first, MCP-compatible, repo- and service-aware. Keep parallel coding agents aligned across repos, branches, worktrees, services, and contracts — before merge.
+  name: Ripple
+  text: See what a change sets in motion.
+  tagline: Map a service. Trace its reach. Find ownership. Leave a clear handoff. One local workbench, with evidence before action.
   image:
-    src: /logo.png
-    alt: Nerveplane
+    src: /ripple.svg
+    alt: Ripple
   actions:
     - theme: brand
-      text: Get Started
-      link: /guide/getting-started
+      text: Make your first ripple
+      link: /workflows/first-impact
     - theme: alt
-      text: Concepts
-      link: /guide/concepts
+      text: Understand the evidence
+      link: /architecture/evidence-model
     - theme: alt
-      text: GitHub
-      link: https://github.com/sumanyumuku98/Nerveplane
+      text: Browse the source
+      link: https://github.com/Aaryan-MK7/Ripple
 features:
-  - icon: 👁️
-    title: Passive sensing
-    details: The daemon watches registered worktrees itself — changed files, diffs, contract changes — and emits coordination events without agents having to remember to report anything.
-  - icon: ⚔️
-    title: Conflict detection
-    details: Same-file (high) and same-package (medium) collisions between agents are detected and routed to exactly the pair involved, with a conservative, dismissible noise budget.
-  - icon: 🔗
-    title: Contract-aware cross-repo routing
-    details: When an agent changes an OpenAPI/GraphQL contract, consumer-repo agents (direct, transitive, and test owners) are warned about the breaking change — across repo boundaries, before merge.
-  - icon: 📒
-    title: Decision ledger
-    details: Durable project decisions live separately from chat history and are queryable by file, repo, service, or task.
-  - icon: 🔌
-    title: MCP-native
-    details: Eight consolidated MCP tools (including direct agent-to-agent chat) over stdio and Streamable HTTP. A two-minute installer wires Claude Code with an .mcp.json and a warning-injection hook.
-  - icon: 💻
-    title: Local-first
-    details: A single user-level daemon, SQLite (WAL) storage, a live Svelte dashboard — runs on your laptop with no cloud dependency.
+  - title: Impact lab
+    details: Start at one declared service and inspect direct consumers, transitive consumers, and test ownership. Every reached service comes with a reason.
+  - title: A focused attention queue
+    details: Inspect reported collisions, blocked work, and draft decisions without turning a preview into an automatic notification or worker job.
+  - title: Context that can continue
+    details: Link live ownership, threaded conversations, scoped decisions, and saved episodes so the next session has an explicit starting point.
 ---
 
-## Why Nerveplane?
+## Looking is read-only. Acting is deliberate.
 
-> As developers run multiple coding agents in parallel, the bottleneck shifts from code generation to **coordination**.
+Ripple makes declared relationships visible. It does not invent dependencies,
+predict merge safety, or turn a count into a risk score. A preview never starts
+an agent. A message never becomes owner authorization merely because it says so.
 
-Git worktrees stop two agents from overwriting the same file, but they don't stop **logical drift**: a backend agent changes an API response while a frontend agent builds against the old shape; a service agent changes an event schema while a subscriber in another repo goes stale. Nerveplane is the missing layer that detects these and routes the right signal to the right agent — grounded in repository and service dependency state, not generic chat.
+The browser workbench, terminal watch, REST API, and MCP tools use one local
+runtime and SQLite database. Default operation needs no cloud account or model.
+This is an unreleased development snapshot; start from source.
 
-See the [full specification](/nerveplane_spec) for the complete product and technical design.
+Follow a [workflow](/workflows/first-impact), inspect the
+[runtime map](/architecture/runtime-map), or read the
+[product direction](/product-direction) before proposing a new capability.

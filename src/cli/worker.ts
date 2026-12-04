@@ -1,15 +1,15 @@
 import { basename, join } from "node:path";
 import { mkdirSync, readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
 import { api, ensureDaemon, baseUrl } from "../daemon/client.ts";
-import { NERVEPLANE_HOME } from "../config.ts";
+import { RIPPLE_HOME } from "../config.ts";
 import type { WorkResult } from "../core/worker.ts";
 import { getProvider, DEFAULT_AGENT } from "../agents/index.ts";
 import type { AgentProvider, HeadlessOptions, TurnResult } from "../agents/types.ts";
 import { claudeHeadlessArgs, httpMcpConfig } from "../agents/claude.ts";
 
 /**
- * `nerveplane worker` — run an agent as an always-on autonomous process. It blocks
- * on its Nerveplane inbox and spawns a headless CLI turn to handle/reply to each
+ * `ripple worker` — run an agent as an always-on autonomous process. It blocks
+ * on its Ripple inbox and spawns a headless CLI turn to handle/reply to each
  * incoming message, no human in the loop. The CLI is pluggable via `--agent`
  * (claude | codex | opencode); each provider's invocation lives in its adapter
  * (src/agents/*), so this loop is vendor-neutral. One worker per worktree.
@@ -44,7 +44,7 @@ export interface RecalledMemory {
  *  Recalled memories are injected only when present → empty store yields output
  *  byte-identical to before this feature. */
 export function buildWorkerPrompt(work: WorkResult, agentId: string, memories: RecalledMemory[] = []): string {
-  const lines = [`You are Nerveplane agent ${agentId}, running autonomously. New coordination items arrived:`, ""];
+  const lines = [`You are Ripple agent ${agentId}, running autonomously. New coordination items arrived:`, ""];
   for (const m of work.messages) {
     lines.push(`- 💬 message from ${m.from ?? "a teammate"} (thread ${m.threadId ?? "?"})${m.subject ? ` — ${m.subject}` : ""}: ${m.body}`);
   }
@@ -69,7 +69,7 @@ export function buildWorkerPrompt(work: WorkResult, agentId: string, memories: R
 export type { TurnResult };
 export type TurnRunner = (prompt: string, ctx: { cwd: string; sessionId?: string; opts: WorkerOptions }) => Promise<TurnResult>;
 
-/** Prefer the daemon's warm HTTP MCP endpoint over a fresh per-turn `nerveplane mcp`
+/** Prefer the daemon's warm HTTP MCP endpoint over a fresh per-turn `ripple mcp`
  *  stdio bridge. Only for providers that take inline MCP config (Claude) and only when
  *  the caller didn't pass one and the daemon URL is known; otherwise leave it (the
  *  provider's stdio default applies). */
@@ -104,7 +104,7 @@ export async function runWorker(opts: WorkerOptions = {}, runner?: TurnRunner): 
   try {
     provider = getProvider(opts.agent ?? DEFAULT_AGENT);
   } catch (e) {
-    process.stderr.write(`nerveplane worker: ${e instanceof Error ? e.message : String(e)}\n`);
+    process.stderr.write(`ripple worker: ${e instanceof Error ? e.message : String(e)}\n`);
     return 1;
   }
   const run = runner ?? makeSpawnRunner(provider);
@@ -114,7 +114,7 @@ export async function runWorker(opts: WorkerOptions = {}, runner?: TurnRunner): 
   if (opts.print) {
     const args = provider.headlessArgs("<prompt>", headlessOptionsFor(withHttpMcp(opts, provider), undefined, provider));
     process.stdout.write(
-      `nerveplane worker (dry run)\n  agent: ${provider.label} (${provider.id})\n  cwd:   ${cwd}\n  name:  ${name}\n  each turn runs:  ${provider.bin} ${args
+      `ripple worker (dry run)\n  agent: ${provider.label} (${provider.id})\n  cwd:   ${cwd}\n  name:  ${name}\n  each turn runs:  ${provider.bin} ${args
         .map((a) => (a === "<prompt>" || a.includes(" ") ? `"${a}"` : a))
         .join(" ")}\n`,
     );
@@ -122,10 +122,10 @@ export async function runWorker(opts: WorkerOptions = {}, runner?: TurnRunner): 
   }
 
   if (!provider.detect()) {
-    process.stderr.write(`nerveplane worker: '${provider.bin}' not found on PATH — is ${provider.label} installed? (continuing; turns will fail until it is)\n`);
+    process.stderr.write(`ripple worker: '${provider.bin}' not found on PATH — is ${provider.label} installed? (continuing; turns will fail until it is)\n`);
   }
   if (!provider.capabilities.inlineMcpConfig) {
-    process.stderr.write(`  note: ${provider.label} reads MCP from its config file — run 'nerveplane install ${provider.id}' first so the nerveplane tools are available.\n`);
+    process.stderr.write(`  note: ${provider.label} reads MCP from its config file — run 'ripple install ${provider.id}' first so the ripple tools are available.\n`);
   }
 
   await ensureDaemon();
@@ -141,12 +141,12 @@ export async function runWorker(opts: WorkerOptions = {}, runner?: TurnRunner): 
   const agentId = reg.data?.agent_id;
   const repoId = reg.data?.agent?.repoId;
   if (!agentId) {
-    process.stderr.write("nerveplane worker: failed to register with the daemon\n");
+    process.stderr.write("ripple worker: failed to register with the daemon\n");
     return 1;
   }
-  process.stdout.write(`nerveplane worker: ${name} (${agentId}) via ${provider.label} watching ${cwd}\n  every incoming message wakes a headless turn. Ctrl-C to stop.\n`);
+  process.stdout.write(`ripple worker: ${name} (${agentId}) via ${provider.label} watching ${cwd}\n  every incoming message wakes a headless turn. Ctrl-C to stop.\n`);
 
-  const sessDir = join(NERVEPLANE_HOME, "workers");
+  const sessDir = join(RIPPLE_HOME, "workers");
   const sessFile = join(sessDir, `${agentId}.json`);
   const logFile = join(sessDir, `${agentId}.log`);
   mkdirSync(sessDir, { recursive: true });

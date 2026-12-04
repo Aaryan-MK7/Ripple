@@ -146,5 +146,5 @@ remote collaboration, and automatic deployment approval are not part of this sna
 
 ## License
 
-[FSL-1.1-MIT](LICENSE) © 2026 Sumanyu Muku. The license restricts competing
+[FSL-1.1-MIT](LICENSE) © 2026. The license restricts competing
 commercial use and provides a future MIT grant; read its terms before redistribution.

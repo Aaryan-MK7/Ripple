@@ -44,6 +44,29 @@ a production benchmark, a routed signal is not proof of delivery being read, and
 an impact preview is not proof that a merge is safe. Report the exact checks run
 and distinguish external-provider coverage from the local default path.
 
+### Work on the handbook
+
+Install the separately locked documentation dependencies with
+`bun install --cwd docs --frozen-lockfile`, then run `bun run docs:dev`.
+The site uses the `/Ripple/` base path; use the URL printed by VitePress.
+`bun run test:docs` builds the site and checks routes, local links and anchors,
+images, search, navigation, responsive layouts, and accessibility.
+
+Workflows should carry the reader from a question to an observable result.
+References should specify accepted inputs, returned shapes, errors, and side
+effects. Check source and tests rather than copying a previous page’s claims.
+Keep roadmap ideas explicitly separate from available behavior. Use relative
+Markdown links between pages so they also work when browsing GitHub.
+
+Refresh product screenshots with `bun run docs:images` (or
+`RIPPLE_BROWSER_CHANNEL=chrome bun run docs:images` for installed Chrome).
+That command builds the workbench and captures three views using isolated,
+synthetic SQLite data. It does not start provider sessions or the worker
+supervisor. Review the resulting images in `docs/public/images/`, retain the
+synthetic-data captions, and check alt text when changing their surrounding
+explanations. The SVG diagrams are original, editable source assets in that same
+directory; their arrows and legends must agree with the documented model.
+
 ## Contribution terms
 
 Contributions use [FSL-1.1-MIT](LICENSE). By contributing, certify the

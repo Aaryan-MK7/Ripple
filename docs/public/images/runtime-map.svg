@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 780" role="img" aria-labelledby="title description">
+  <title id="title">Ripple’s local runtime and explicit execution boundary</title>
+  <desc id="description">The browser, CLI and terminal, and MCP clients access one Ripple runtime on loopback. It reads declared service relationships and registered Git/worktree evidence and stores records in SQLite. Provider workers and semantic-memory embedders are additional execution or data-flow boundaries, not consequences of opening an impact preview.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8" fill="none" stroke="#17644a" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="780" rx="20" fill="#f1f6ef"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="40" y="45" fill="#173d2e" font-size="27" font-weight="700">One workspace. Several ways to use it.</text>
+    <g fill="#ffffff" stroke="#b6cbb8" stroke-width="1.5">
+      <rect x="40" y="90" width="280" height="95" rx="12"/>
+      <rect x="360" y="90" width="280" height="95" rx="12"/>
+      <rect x="680" y="90" width="280" height="95" rx="12"/>
+      <rect x="40" y="430" width="400" height="130" rx="12"/>
+      <rect x="560" y="430" width="400" height="130" rx="12"/>
+      <rect x="180" y="635" width="640" height="105" rx="12" fill="#fff5df" stroke="#b89136"/>
+    </g>
+    <rect x="40" y="250" width="920" height="120" rx="14" fill="#17644a"/>
+    <g fill="none" stroke="#17644a" stroke-width="2.5" marker-end="url(#arrow)">
+      <path d="M180 185 V245"/>
+      <path d="M500 185 V245"/>
+      <path d="M820 185 V245"/>
+      <path d="M240 370 V425"/>
+      <path d="M760 430 V375"/>
+      <path d="M500 370 V625" stroke-dasharray="7 6"/>
+    </g>
+    <g fill="#173d2e" font-size="22" font-weight="700">
+      <text x="62" y="129">Browser workbench</text>
+      <text x="382" y="129">CLI + terminal watch</text>
+      <text x="702" y="129">MCP clients</text>
+      <text x="62" y="475">SQLite state</text>
+      <text x="582" y="475">Declared + observed evidence</text>
+      <text x="202" y="675">Additional trust decisions</text>
+    </g>
+    <g fill="#ffffff">
+      <text x="62" y="293" font-size="25" font-weight="700">Ripple runtime · 127.0.0.1</text>
+      <text x="62" y="330" font-size="18">Impact queries · presence · tasks · decisions · signals · conversations · memory</text>
+    </g>
+    <g fill="#45594c" font-size="17">
+      <text x="62" y="159">/workbench · REST + live events</text>
+      <text x="382" y="159">Local commands + REST</text>
+      <text x="702" y="159">stdio bridge or HTTP /mcp</text>
+      <text x="62" y="510">Workspace records + keyword recall</text>
+      <text x="62" y="538">Default home: ~/.ripple/</text>
+      <text x="582" y="510">services.yaml · contracts</text>
+      <text x="582" y="538">Registered repositories + worktrees</text>
+      <text x="202" y="710">Provider workers · optional semantic-memory extension / embedder</text>
+      <text x="520" y="597">Not started by an impact preview</text>
+    </g>
+  </g>
+</svg>

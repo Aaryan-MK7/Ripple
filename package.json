@@ -3,7 +3,7 @@
   "version": "0.1.0-dev.0",
   "private": true,
   "description": "A local change-impact workbench for services, contracts, and coding agents",
-  "homepage": "https://github.com/Aaryan-MK7/Ripple#readme",
+  "homepage": "https://aaryan-mk7.github.io/Ripple/",
   "repository": {
     "type": "git",
     "url": "https://github.com/Aaryan-MK7/Ripple.git"
@@ -54,6 +54,7 @@
     "docs:build": "bun run --cwd docs build",
     "test:docs": "bun run docs:build && node scripts/verify-docs.mjs",
     "docs:preview": "bun run --cwd docs preview",
+    "docs:images": "bun run build:workbench && node scripts/capture-docs.mjs",
     "build": "bun run scripts/build.ts"
   },
   "dependencies": {

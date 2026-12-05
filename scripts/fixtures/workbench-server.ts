@@ -15,6 +15,9 @@ const db = getDb();
 const now = new Date().toISOString();
 if (process.env.RIPPLE_VERIFY_SEED === "1") {
   const path = `${process.env.RIPPLE_HOME}/services.yaml`;
+  const extraServices = process.env.RIPPLE_VERIFY_DOCS === "1"
+    ? "  catalog: {}"
+    : '  isolated: {}\n  " spaced ": {}\n  "api+α/β%?&": {}';
   writeFileSync(path, `services:
   billing:
     repo: https://github.com/example/billing.git
@@ -28,9 +31,7 @@ if (process.env.RIPPLE_VERIFY_SEED === "1") {
   acceptance:
     repo: https://github.com/example/tests.git
     owns_integration_tests_for: [billing, checkout]
-  isolated: {}
-  " spaced ": {}
-  "api+α/β%?&": {}
+${extraServices}
 `);
   scanServiceGraph(path);
   for (const [id, name, remoteUrl] of [

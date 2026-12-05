@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="title description">
+  <title id="title">The declared reach of a billing change</title>
+  <desc id="description">Downstream impact runs from billing to checkout directly, then storefront indirectly. Acceptance declares integration-test ownership for billing and checkout. Catalog has no declared connection. Impact arrows run opposite the consumer-to-provider consumes declarations.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8" fill="none" stroke="#17644a" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="20" fill="#f1f6ef"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="40" y="45" fill="#173d2e" font-size="27" font-weight="700">One origin. A visible reach.</text>
+    <text x="40" y="77" fill="#45594c" font-size="16">Arrows show downstream impact, not the direction of YAML consumes declarations.</text>
+    <g fill="none" stroke="#17644a" stroke-width="2.5" marker-end="url(#arrow)">
+      <path d="M270 275 H313 V205 H355"/>
+      <path d="M585 205 H675"/>
+      <path d="M270 310 H313 V475 H355" stroke-dasharray="7 6"/>
+      <path d="M470 270 V405" stroke-dasharray="7 6"/>
+    </g>
+    <g fill="#ffffff" stroke="#b6cbb8" stroke-width="1.5">
+      <rect x="40" y="225" width="230" height="130" rx="14" fill="#17644a" stroke="#17644a"/>
+      <rect x="355" y="140" width="230" height="130" rx="14"/>
+      <rect x="675" y="140" width="245" height="130" rx="14"/>
+      <rect x="355" y="410" width="230" height="130" rx="14"/>
+      <rect x="675" y="410" width="245" height="130" rx="14" fill="#e8eee5" stroke-dasharray="6 5"/>
+    </g>
+    <g fill="#173d2e" font-size="24" font-weight="700">
+      <text x="62" y="273" fill="#ffffff">billing</text>
+      <text x="377" y="188">checkout</text>
+      <text x="697" y="188">storefront</text>
+      <text x="377" y="458">acceptance</text>
+      <text x="697" y="458">catalog</text>
+    </g>
+    <g fill="#45594c" font-size="17">
+      <text x="62" y="306" fill="#ffffff">Provider · origin</text>
+      <text x="377" y="222">Direct consumer</text>
+      <text x="697" y="222">Indirect via checkout</text>
+      <text x="377" y="492">Integration-test owner</text>
+      <text x="697" y="492">Not reached in this map</text>
+      <text x="487" y="336">test ownership</text>
+      <text x="40" y="588">The map explains declared relationships. It does not certify merge safety.</text>
+      <text x="40" y="614">Live-agent presence is additional evidence, not another dependency edge.</text>
+    </g>
+  </g>
+</svg>

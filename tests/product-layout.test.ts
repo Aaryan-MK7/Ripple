@@ -6,6 +6,10 @@ import { parseServiceGraph } from "../src/impact/graph.ts";
 
 const root = join(import.meta.dir, "..");
 
+test("package metadata identifies the current Ripple author", () => {
+  expect(pkg.author).toBe("Aaryan Muku");
+});
+
 test("packaging and verification use the Ripple workbench layout", () => {
   expect(pkg.files).toContain("workbench/dist");
   expect(pkg.files).toContain("extensions");

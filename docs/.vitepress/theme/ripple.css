@@ -5,6 +5,7 @@
   --vp-c-brand-soft: rgba(33, 121, 87, 0.12);
   --vp-c-bg: #fafbf7;
   --vp-c-bg-alt: #f0f3ec;
+  --vp-code-block-bg: #ffffff;
   --vp-home-hero-name-color: #17644a;
   --vp-home-hero-image-background-image: radial-gradient(#bfe6cc 0%, transparent 68%);
   --vp-home-hero-image-filter: blur(32px);
@@ -20,6 +21,7 @@
   --vp-c-brand-soft: rgba(121, 201, 156, 0.12);
   --vp-c-bg: #141d18;
   --vp-c-bg-alt: #101812;
+  --vp-code-block-bg: #101812;
   --vp-home-hero-name-color: #9bdfb8;
   --vp-home-hero-image-background-image: radial-gradient(#23533c 0%, transparent 68%);
 }

@@ -30,6 +30,7 @@ bun install --cwd docs --frozen-lockfile
 bun run docs:build
 bun run test:docs
 bun run build
+bun run test:binary
 ```
 
 Install Chromium with `bunx playwright install chromium` before browser checks,

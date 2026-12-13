@@ -55,3 +55,9 @@ jobs:
 
       - name: Verify documentation themes and accessibility
         run: node scripts/verify-docs.mjs
+
+      - name: Build standalone executable
+        run: bun run build
+
+      - name: Verify standalone CLI, REST and MCP workflows
+        run: bun run test:binary

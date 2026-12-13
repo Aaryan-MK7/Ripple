@@ -66,7 +66,9 @@ export async function startDaemon(port: number = DEFAULT_PORT): Promise<DaemonHa
     stopSensing();
     stopWorkers();
     stopSidecar();
-    await server.stop();
+    // Event streams and long-polls may never finish on their own. Explicit
+    // shutdown must close them before releasing the lock (clients reconnect).
+    await server.stop(true);
     clearLock();
   };
 

@@ -343,6 +343,7 @@ bun run test:workbench
 bun install --cwd docs --frozen-lockfile
 bun run test:docs
 bun run build
+bun run test:binary
 ```
 
 Install the browser with `bunx playwright install chromium`, or set

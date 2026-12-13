@@ -44,6 +44,7 @@
     "dev": "bun --watch run src/index.ts daemon",
     "test": "bun test",
     "test:workbench": "bun run build:workbench && node scripts/verify-workbench.mjs",
+    "test:binary": "RIPPLE_TEST_BINARY=./dist/ripple bun test tests/runtime-e2e.test.ts",
     "typecheck": "tsc --noEmit",
     "check:workbench": "svelte-check --workspace ./workbench --tsconfig ./tsconfig.json --fail-on-warnings",
     "db:generate": "drizzle-kit generate",

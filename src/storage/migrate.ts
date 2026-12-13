@@ -33,6 +33,27 @@ interface JournalEntry {
   tag: string;
 }
 
+// Adopt only schema changes that actually exist in a pre-embedded-migrator DB.
+// Keep this bounded to the historical migrations: future entries must run.
+const LEGACY_SHAPES: Record<string, { objects?: string[]; columns?: [string, string][] }> = {
+  "0000_ancient_photon": {
+    objects: ["agents", "capabilities", "conflict_warnings", "contracts", "decisions", "deliveries",
+      "events", "messages", "repos", "services", "suppressions", "sync_markers", "tasks",
+      "idx_agents_identity", "idx_agents_status", "idx_agents_repo", "idx_conflicts_status",
+      "idx_deliveries_recipient", "idx_deliveries_unread", "idx_events_created", "idx_events_type",
+      "idx_messages_recipient", "idx_suppressions_fp", "idx_tasks_status", "idx_tasks_owner"],
+  },
+  "0001_adorable_raza": { objects: ["agent_worktree_state", "idx_conflicts_fp"], columns: [["conflict_warnings", "fingerprint"]] },
+  "0002_goofy_monster_badoon": { objects: ["idx_messages_thread"] },
+  "0003_careful_echo": { columns: [["agents", "connection_pid"]] },
+  "0004_parched_ricochet": { columns: [["decisions", "owner_verified"]] },
+  "0005_sparkling_the_liberteens": {
+    objects: ["memories", "idx_memories_repo", "idx_memories_task", "idx_memories_author",
+      "memories_fts", "memories_ai", "memories_ad", "memories_au"],
+  },
+  "0006_bent_umar": { columns: [["sync_markers", "last_memory_nudge_at"]] },
+};
+
 export function runMigrations(): void {
   const db = getRawSqlite();
   db.exec("CREATE TABLE IF NOT EXISTS __ripple_migrations (tag TEXT PRIMARY KEY, applied_at TEXT NOT NULL)");
@@ -42,18 +63,28 @@ export function runMigrations(): void {
   );
   const entries = ([...(journal as { entries: JournalEntry[] }).entries]).sort((a, b) => a.idx - b.idx);
 
-  // Baseline: a DB created by the previous (drizzle folder) migrator already has
-  // the tables but no __ripple_migrations rows. Detect via a known table and
-  // mark current migrations applied instead of re-running their CREATE TABLEs.
+  // Older installations may contain only a prefix of the schema. Merely
+  // finding `agents` does not mean later columns, memory, or FTS already exist.
   if (applied.size === 0) {
     const hasSchema = db
       .query("SELECT name FROM sqlite_master WHERE type='table' AND name='agents'")
       .get();
     if (hasSchema) {
-      const stamp = new Date().toISOString();
-      const ins = db.query("INSERT INTO __ripple_migrations (tag, applied_at) VALUES (?, ?)");
-      for (const e of entries) ins.run(e.tag, stamp);
-      return;
+      db.transaction(() => {
+        const stamp = new Date().toISOString();
+        const ins = db.query("INSERT INTO __ripple_migrations (tag, applied_at) VALUES (?, ?)");
+        for (const e of entries) {
+          const shape = LEGACY_SHAPES[e.tag];
+          if (!shape) break;
+          const hasObjects = (shape.objects ?? []).every((name) =>
+            db.query("SELECT 1 FROM sqlite_master WHERE name = ?").get(name));
+          const hasColumns = (shape.columns ?? []).every(([table, column]) =>
+            db.query("SELECT 1 FROM pragma_table_info(?) WHERE name = ?").get(table, column));
+          if (!hasObjects || !hasColumns) break;
+          ins.run(e.tag, stamp);
+          applied.add(e.tag);
+        }
+      })();
     }
   }
 
